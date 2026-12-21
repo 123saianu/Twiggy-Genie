@@ -96,10 +96,14 @@ def constraints(s):
         f["max_spice"] = 2
     elif re.search(r"spicy|teekha|tikha", s):
         f["min_spice"] = 4
+    # Speech transcripts often omit punctuation between an ETA and "no peanuts".
+    # Parse the duration above, then keep it out of "X free" ingredient matching.
+    ingredients = re.sub(r"\b\d+\s*min(?:ute)?s?\b", " ", s)
     avoid = re.findall(
-        r"(?:no |without |allergic to |avoid |free of )([a-z_]+(?: nuts?)?)", s
+        r"(?:no |without |allergic to |avoid |free of )([a-z_]+(?: nuts?)?)",
+        ingredients,
     )
-    avoid += re.findall(r"(tree nuts?|[a-z_]+)[ -]free\b", s)
+    avoid += re.findall(r"(tree nuts?|[a-z_]+)[ -]free\b", ingredients)
     if avoid:
         avoid.extend(
             re.findall(
@@ -294,9 +298,13 @@ async def respond(text, state, events):
             if key in planned and key not in f:
                 extra.setdefault(key, planned[key])
         if "exclude_allergens" in planned:
+            inferred = normalize(planned["exclude_allergens"])
+            # Only drop spurious time units from model output with a spoken ETA.
+            # Never discard a saved allergy, explicit exclusion or unknown food.
+            if re.search(r"\b\d+\s*min(?:ute)?s?\b", s):
+                inferred -= {"minute", "min"}
             extra["exclude_allergens"] = sorted(
-                set(extra.get("exclude_allergens", []))
-                | normalize(planned["exclude_allergens"])
+                set(extra.get("exclude_allergens", [])) | inferred
             )
         if "max_spice" in extra:
             f.pop("min_spice", None)

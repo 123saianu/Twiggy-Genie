@@ -402,3 +402,47 @@ class TestCommerce(unittest.TestCase):
                 and db.restaurants[d["restaurant_id"]]["is_open"]
             ),
         )
+
+    def test_spoken_eta_is_not_an_allergen(self):
+        from unittest.mock import patch
+
+        self.user({**self.p, "allergens": []})
+        speech = "Order something spicy under 300 rupees that arrives in 30 minutes no peanuts I am vegetarian"
+        with patch(
+            "genie.propose", return_value={"exclude_allergens": ["minute", "peanut"]}
+        ):
+            rows = self.chat(speech)
+            args = next(
+                x["args"] for x in rows if x.get("tool") == "search_restaurants"
+            )
+            self.assertEqual(args["exclude_allergens"], ["peanut"])
+            self.assertEqual(args["max_eta_minutes"], 30)
+            self.assertEqual(rows[-1]["kind"], "preview")
+            self.assertFalse(any(e.get("tool") == "place_order" for e in rows))
+            c = self.tool("view_cart")
+            self.assertLessEqual(c["eta_minutes"], 30)
+            self.assertLess(c["total"], 300)
+            for item in c["items"]:
+                self.assertNotIn("peanut", item["allergens"])
+                self.assertEqual(item["veg_type"], "veg")
+                self.assertGreaterEqual(item["spice_level"], 4)
+            second = self.chat("something else")
+            self.assertEqual(
+                next(
+                    e["args"] for e in second if e.get("tool") == "search_restaurants"
+                )["exclude_allergens"],
+                ["peanut"],
+            )
+
+    def test_spoken_eta_keeps_unknown_allergies_blocked(self):
+        from unittest.mock import patch
+
+        with patch(
+            "genie.propose", return_value={"exclude_allergens": ["minutes", "mustard"]}
+        ):
+            rows = self.chat("spicy meal in 30 minutes no peanuts")
+            args = next(
+                e["args"] for e in rows if e.get("tool") == "search_restaurants"
+            )
+            self.assertEqual(args["exclude_allergens"], ["mustard", "peanut"])
+            self.assertFalse(self.tool("view_cart")["items"])
