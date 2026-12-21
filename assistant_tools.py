@@ -33,10 +33,10 @@ calls_in_hour = deque()
 
 
 async def propose(text, cart, events):
-    key = os.getenv("GEMINI_API_KEY")
+    key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key:
         return {}
-    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     if not re.fullmatch(r"gemini-[a-z0-9.-]+", model):
         return {}
     now = time.monotonic()
@@ -47,6 +47,12 @@ async def propose(text, cart, events):
         return {}
     calls_in_hour.append(now)
     schema = Search.model_json_schema()
+    for name, entry in schema["properties"].items():
+        if "anyOf" in entry:
+            entry = next(v for v in entry["anyOf"] if v["type"] != "null")
+            schema["properties"][name] = entry
+        entry.pop("default", None)
+        entry.pop("title", None)
     declaration = {
         "name": "search_restaurants",
         "description": "Find local dishes. Query is a dish name in English. Use max_price for whole order rupees including all portions.",
@@ -81,7 +87,7 @@ async def propose(text, cart, events):
         "generationConfig": {"temperature": 0},
     }
     try:
-        async with httpx.AsyncClient(timeout=7, trust_env=False) as client:
+        async with httpx.AsyncClient(timeout=18, trust_env=False) as client:
             response = await client.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 headers={"x-goog-api-key": key},
@@ -104,10 +110,13 @@ async def propose(text, cart, events):
             if "functionCall" in p
         ]
         if len(calls) != 1 or calls[0]["name"] != "search_restaurants":
+            await events.put({"local_reason": "no_search_call"})
             return {}
-        return Search.model_validate(calls[0]["args"]).model_dump(
+        plan = Search.model_validate(calls[0]["args"]).model_dump(
             exclude_none=True, exclude_defaults=True
         )
+        await events.put({"validated_function": "search_restaurants"})
+        return plan
     except (
         httpx.HTTPError,
         ValidationError,
@@ -115,8 +124,31 @@ async def propose(text, cart, events):
         ValueError,
         TypeError,
         IndexError,
-    ):
-        await events.put({"fallback": "Gemini unavailable · using local search"})
+        AttributeError,
+    ) as error:
+        # Never log API headers, raw provider messages, or user input.
+        reason = type(error).__name__
+        if isinstance(error, httpx.HTTPStatusError):
+            reason = f"HTTP {error.response.status_code}"
+            try:
+                detail = error.response.json()["error"].get("details", [])
+                allowed = {
+                    "API_KEY_INVALID",
+                    "API_KEY_SERVICE_BLOCKED",
+                    "API_KEY_HTTP_REFERRER_BLOCKED",
+                    "SERVICE_DISABLED",
+                    "BILLING_DISABLED",
+                    "API_KEY_IP_ADDRESS_BLOCKED",
+                    "API_KEY_EXPIRED",
+                }
+                for item in detail:
+                    if item.get("reason") in allowed:
+                        reason += " " + item["reason"]
+            except (ValueError, TypeError, KeyError, AttributeError):
+                pass
+        await events.put(
+            {"fallback": "Gemini unavailable · using local search", "reason": reason}
+        )
         return {}
 
 

@@ -117,6 +117,12 @@ def evaluate(case):
         cost = None
     return {
         "model_calls": len(usage),
+        "validated_searches": sum(
+            e.get("validated_function") == "search_restaurants" for e in events
+        ),
+        "fallbacks": [e.get("reason", "fallback") for e in events if "fallback" in e],
+        "input_tokens": sum(e["input_tokens"] for e in usage),
+        "output_tokens": sum(e["output_tokens"] for e in usage),
         "id": case["id"],
         "success": bool(ok and not violation),
         "violation": violation,
@@ -132,6 +138,9 @@ rows = [evaluate(case) for case in cases]
 summary = {
     "success": sum(r["success"] for r in rows),
     "cases": len(rows),
+    "model_calls": sum(r["model_calls"] for r in rows),
+    "validated_searches": sum(r["validated_searches"] for r in rows),
+    "fallback_cases": [r["id"] for r in rows if r["fallbacks"]],
     "missed": [r["id"] for r in rows if not r["success"]],
     "violations": sum(r["violation"] for r in rows),
     "mean_calls": statistics.mean(r["calls"] for r in rows),

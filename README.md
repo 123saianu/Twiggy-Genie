@@ -109,7 +109,7 @@ The measured run uses the local planner without a Gemini key. For a model-enable
 Deploy the main branch as one Python 3.12 web service with build command `pip install -r requirements.txt`, start command `uvicorn app:app --host 0.0.0.0 --port $PORT` and health path `/health`. The app accepts Render’s external hostname automatically. Configure these privately on the service and redeploy.
 
 - DATABASE_URL selects a dedicated empty PostgreSQL database. Use the provider’s TLS connection string and a role allowed to create tables. Without this value, local SQLite on free Render is temporary. Switching stores starts a separate dataset of users and orders. Existing sessions need to sign in again.
-- GEMINI_API_KEY enables Gemini function calling for meal searches. GEMINI_MODEL defaults to gemini-3.5-flash. When enabled, the provider receives the search message and cart names and quantities. Avoid sensitive text. The planner limits requests to 100 per process per hour by default via GEMINI_HOURLY_LIMIT. Set provider-side limits as well.
+- GEMINI_API_KEY enables Gemini function calling for meal searches. GEMINI_MODEL defaults to gemini-3.5-flash-lite. When enabled, the provider receives the search message and cart names and quantities. Avoid sensitive text. The planner limits requests to 100 per process per hour by default via GEMINI_HOURLY_LIMIT. Set provider-side limits as well.
 - After configuring secrets, check /health, run smoke.py with BASE_URL set to the public origin, and verify a search produces a Gemini trace. For local tests use an isolated disposable TWIGGY_TEST_DATABASE_URL only. Tests modify data.
 
 ## Docker deployment
