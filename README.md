@@ -31,6 +31,19 @@ To test returning users, choose **Sign in → Create account**. Use a unique fic
 
 See the [architecture diagram and data model](ARCHITECTURE.md) for checkout rules, storage and limitations.
 
+## AI Usage Log
+
+| Tool | Usage |
+| --- | --- |
+| ChatGPT / Codex | Improving the architecture, generating and refining backend and frontend code, integrating MCP, implementing the database and debugging issues such as allergen parsing and repeated cart additions. |
+| Google Gemini 3.5 Flash Lite | Interpreting natural-language food requests at runtime and proposing search tool calls. |
+
+### Validation
+
+- All 29 automated tests passed.
+- The evaluation covered 40 sample requests. Genie completed 35 tasks with zero detected constraint violations across all 40 cases.
+- Manual checks covered voice ordering, Hinglish, preference memory and live order tracking.
+
 ## Run locally
 
 Use Python 3.12 from the project root. Windows PowerShell commands follow.
