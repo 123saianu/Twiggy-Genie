@@ -36,6 +36,7 @@ See the [architecture diagram and data model](ARCHITECTURE.md) for checkout rule
 | Tool | Usage |
 | --- | --- |
 | ChatGPT / Codex | Improving the architecture, generating and refining backend and frontend code, integrating MCP, implementing the database and debugging issues such as allergen parsing and repeated cart additions. |
+| ChatGPT / Codex | Drafting and editing this README, uploading project files and updates to GitHub, and configuring GitHub Actions to run tests and evaluations automatically on pushes and pull requests. |
 | Google Gemini 3.5 Flash Lite | Interpreting natural-language food requests at runtime and proposing search tool calls. |
 
 ### Validation
