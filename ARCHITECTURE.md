@@ -1,5 +1,44 @@
 # Architecture and walkthrough
 
+## System diagram
+
+```mermaid
+flowchart TD
+    UI[Genie web app] -->|Chat and cart| API[FastAPI]
+    API -->|Authenticated turn| Planner[Genie planner]
+    Planner <-->|Optional search proposal| Model[Gemini]
+    Planner -->|Validated arguments| Tools[FastMCP tool registry]
+    API -->|Commerce routes| Tools
+    Client[External MCP client] -->|Bearer token over Streamable HTTP| MCP["/mcp"]
+    MCP --> Tools
+    Tools --> Rules[Commerce rules and checkout]
+    Rules --> Catalogue[Restaurant and dish JSON]
+    Rules --> DB[(PostgreSQL or SQLite)]
+    API -->|Profile and group operations| DB
+    API -->|Server-sent order events| UI
+```
+
+The diagram shows one deployed Python service with several entry points. The browser sends chat turns to the planner. External MCP clients choose their own tools. Both reach the same checkout checks.
+
+## Data model
+
+| Table | Key and ownership | Stored state |
+| --- | --- | --- |
+| `users` | `id`, unique email for registered users | Password hash for registered users and a serialized delivery profile |
+| `sessions` | Token digest, linked by `uid` | One expiry per session |
+| `cart` | Composite key `(uid, dish)` | Quantity from 1 to 50, with the dish ID pointing to the JSON catalogue |
+| `previews` | One row per `uid` | Approval code, cart snapshot, expiry and confirmation stage |
+| `orders` | Order ID and owning `uid` | Frozen checkout snapshot, creation time and cancellation flag |
+| `invites` | One row per host `uid` | Unique invitation digest and expiry |
+
+Order status is computed from elapsed time and cancellation. The database needs no background worker to move an order through delivery stages. An open browser receives status changes over the event stream.
+
+## Design trade-offs
+
+- **One service** keeps HTTP and MCP behaviour consistent. In-process chat state limits deployment to one worker. Multiple workers would need shared turn state and coordination.
+- **Serialized writes** simplify concurrent checkout and group edits. The shared database lock can delay unrelated carts under heavy traffic.
+- **Static catalogue** makes the benchmark reproducible. When the requested dish is unavailable, Genie asks before substituting. This preserves user choice even when the benchmark counts a miss.
+
 ## Request path
 
 Genie sends authenticated text to FastAPI. A server-side planner extracts constraints from the user's message and calls FastMCP's registered tools in process through server.call_tool. Third-party clients reach those same functions over stateless Streamable HTTP at /mcp. The JSON commerce routes also dispatch to this registry. Pydantic generates the input and output contracts. There is no separate privileged checkout path for chat.

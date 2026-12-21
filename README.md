@@ -8,6 +8,29 @@ A six-city food ordering demo built with FastAPI, SQLite or PostgreSQL, the offi
 
 Use `POST https://twiggy-genie-5wze.onrender.com/api/eval/token` to mint a fresh token and connect to `https://twiggy-genie-5wze.onrender.com/mcp` over Streamable HTTP. Open the health page first to wake the free service. Use fictitious profiles and addresses. The health response identifies the active database and whether the server has a Gemini key. A configured key alone does not establish a successful model call.
 
+## Test access
+
+Open the [live app](https://twiggy-genie-5wze.onrender.com) in a fresh browser session. The app creates an isolated guest with a Bengaluru vegetarian profile, ₹500 budget and empty cart. No shared login is required. Select the city to edit delivery preferences.
+
+To test returning users, choose **Sign in → Create account**. Use a unique fictitious email such as `reviewer-<unique-number>@example.com` with the placeholder replaced, a new private password of 10–128 characters and a fictional address. Save the account, sign out and sign back in with the same credentials. Guest carts stay separate. For API tests, [mint a separate bearer token](#get-an-mcp-bearer-token) for each profile.
+
+## Feature status
+
+| Area | Status | What reviewers can check |
+| --- | --- | --- |
+| M1 · Accounts | Implemented | Guest access, signup, login, profile updates and per-user cart and order ownership |
+| M2 · Commerce | Simulated | Six cities, filters, travel and prep estimates, closed-store checks and five delivery stages |
+| M3 · MCP | Live | Eight typed tools on Streamable HTTP with bearer authentication and single-use approvals |
+| M4 · Genie | Live | Search, quantity edits, swaps and preview before checkout. One dish per turn works best. |
+| M5 · Guardrails | Implemented | Saved dietary rules, listed allergens, excluded restaurant prose and second approval above budget or ₹2,000 |
+| M6 · Evaluation | 35/40 | [Recorded results](#reproduce-the-results) include five unavailable requests and zero recorded constraint violations |
+| G1–G3 | Implemented | Streaming replies, tool trace, usual dish and live order events |
+| Voice and Hinglish | Limited | Speech depends on the browser. Review the transcript before sending. Hinglish covers common phrases. |
+| Group orders | Implemented | Guests add eligible dishes by invitation. The host reviews and approves. |
+| Time and weather | Implemented | Suggestions use the time in India when forecasts are unavailable. |
+
+See the [architecture diagram and data model](ARCHITECTURE.md) for checkout rules, storage and limitations.
+
 ## Run locally
 
 Use Python 3.12 from the project root. Windows PowerShell commands follow.
@@ -20,6 +43,21 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
 On macOS/Linux use `python3.12 -m venv .venv` and `source .venv/bin/activate` for the first two steps. No paid model or API key is required.
+
+### Optional configuration
+
+The default command uses SQLite and local search. To load a local file, install the optional loader, copy [`.env.example`](.env.example) once, edit the private copy, then launch the server with the following commands. Skip the copy if you already have a `.env`.
+
+```powershell
+python -m pip install python-dotenv
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Edit .env before starting the server.
+python -m uvicorn app:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+On macOS/Linux use `cp -n .env.example .env` for the copy step. Keep secrets out of Git. Uvicorn loads the file for the server process only. Set evaluator and test variables separately in their own shell.
+
+### First order
 
 Open [Genie](http://127.0.0.1:8000). Each new tab without a session gets a demo profile. Choose the city button to set preferences, or Sign in → Create account for persistent access. Login starts a separate cart. Coordinates override the city centre. Changing your profile clears the cart and pending approval.
 
