@@ -3,9 +3,7 @@ import json
 import math
 import os
 import secrets
-import sqlite3
 import time
-from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Literal
@@ -14,19 +12,29 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from storage import connect
+
 server = FastMCP(
     "Twiggy",
     stateless_http=True,
     json_response=True,
     transport_security=TransportSecuritySettings(
         allowed_hosts=["localhost:*", "127.0.0.1:*", "[::1]:*", "testserver"]
-        + os.getenv("PUBLIC_HOST", "").split(","),
+        + (os.getenv("PUBLIC_HOST") or os.getenv("RENDER_EXTERNAL_HOSTNAME", "")).split(
+            ","
+        ),
         allowed_origins=["http://localhost:*", "http://127.0.0.1:*"]
-        + ["https://" + h for h in os.getenv("PUBLIC_HOST", "").split(",") if h],
+        + [
+            "https://" + h
+            for h in (
+                os.getenv("PUBLIC_HOST") or os.getenv("RENDER_EXTERNAL_HOSTNAME", "")
+            ).split(",")
+            if h
+        ],
     ),
 )
 principal = ContextVar("principal")
-DB = os.getenv("TWIGGY_DB", "twiggy.db")
+DB = os.getenv("DATABASE_URL") or os.getenv("TWIGGY_DB", "twiggy.db")
 cities = {
     "Bengaluru": (12.9716, 77.5946),
     "Mumbai": (19.076, 72.8777),
@@ -166,17 +174,8 @@ class Decision(BaseModel):
     message: str
 
 
-@contextmanager
 def transaction():
-    db = sqlite3.connect(DB, timeout=8)
-    db.row_factory = sqlite3.Row
-    try:
-        db.execute("pragma foreign_keys=on")
-        db.execute("begin immediate")
-        yield db
-        db.commit()
-    finally:
-        db.close()
+    return connect(DB)
 
 
 def setup():
@@ -187,6 +186,7 @@ def setup():
         CREATE TABLE IF NOT EXISTS cart(uid INTEGER REFERENCES users,dish TEXT,qty INTEGER CHECK(qty BETWEEN 1 AND 50),PRIMARY KEY(uid,dish));
         CREATE TABLE IF NOT EXISTS previews(uid INTEGER PRIMARY KEY REFERENCES users,code TEXT,snapshot TEXT,expires REAL,stage INTEGER);
         CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid INTEGER REFERENCES users,snapshot TEXT,created REAL,cancelled INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS invites(uid INTEGER PRIMARY KEY REFERENCES users, code TEXT UNIQUE NOT NULL, expires REAL NOT NULL);
         CREATE INDEX IF NOT EXISTS history ON orders(uid,created);
         """)
 
@@ -303,7 +303,7 @@ def cart(db):
     p = profile(db)
     items = []
     for row in db.execute(
-        "select dish,qty from cart where uid=? order by rowid", (principal.get(),)
+        "select dish,qty from cart where uid=? order by dish", (principal.get(),)
     ):
         d = dishes[row["dish"]]
         r = restaurants[d["restaurant_id"]]
@@ -365,7 +365,8 @@ def add_to_cart(
             if quantity > 50:
                 raise ValueError("Limit 50 per dish")
             db.execute(
-                "insert or replace into cart values(?,?,?)", (uid, dish_id, quantity)
+                "insert into cart values(?,?,?) on conflict(uid,dish) do update set qty=excluded.qty",
+                (uid, dish_id, quantity),
             )
         db.execute("delete from previews where uid=?", (uid,))
         return cart(db)
@@ -381,7 +382,7 @@ def preview_order() -> Preview:
         code = secrets.token_urlsafe(32)
         expiry = time.time() + 300
         db.execute(
-            "insert or replace into previews values(?,?,?,?,0)",
+            "insert into previews values(?,?,?,?,0) on conflict(uid) do update set code=excluded.code,snapshot=excluded.snapshot,expires=excluded.expires,stage=0",
             (principal.get(), digest(code), c.model_dump_json(), expiry),
         )
         return Preview(**c.model_dump(), confirmation_id=code, expires_at=expiry)
@@ -414,6 +415,7 @@ def place_order(confirmation_id: str) -> Decision:
             "insert into orders values(?,?,?,?,0)", (oid, uid, row["snapshot"], now)
         )
         db.execute("delete from previews where uid=?", (uid,))
+        db.execute("delete from invites where uid=?", (uid,))
         db.execute("delete from cart where uid=?", (uid,))
         return Decision(
             order=Order(**c.model_dump(), order_id=oid, status="PLACED", created=now),
@@ -426,7 +428,7 @@ stages = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
 
 def lookup(db, oid):
     row = db.execute(
-        "select * from orders where uid=? and (? is null or id=?) order by created desc limit 1",
+        "select * from orders where uid=? and (cast(? as text) is null or id=?) order by created desc limit 1",
         (principal.get(), oid, oid),
     ).fetchone()
     if not row:

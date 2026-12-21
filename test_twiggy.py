@@ -15,7 +15,9 @@ class TestCommerce(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.prev = db.DB
-        db.DB = str(Path(cls.tmp.name) / "test.db")
+        db.DB = __import__("os").getenv("TWIGGY_TEST_DATABASE_URL") or str(
+            Path(cls.tmp.name) / "test.db"
+        )
         cls.c = TestClient(app).__enter__()
 
     @classmethod

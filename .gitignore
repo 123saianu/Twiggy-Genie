@@ -5,3 +5,4 @@ __pycache__/
 .codex/
 .pytest_cache/
 .ruff_cache/
+upload/

@@ -1,9 +1,10 @@
 name: Verify Twiggy
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   test:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,3 +20,25 @@ jobs:
           python smoke.py
           python evaluate.py
           python -c 'import json; x=json.load(open("results.json"))["summary"]; assert x["violations"]==0 and x["success"]>=35'
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      pg:
+        image: postgres:16
+        env:
+          POSTGRES_USER: twiggy
+          POSTGRES_PASSWORD: local_ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U twiggy"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+        env:
+          TWIGGY_TEST_DATABASE_URL: postgresql://twiggy:local_ci_only@localhost:5432/twiggy

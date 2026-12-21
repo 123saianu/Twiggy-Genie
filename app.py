@@ -1,11 +1,13 @@
 import asyncio
 import hashlib
 import json
+import os
 import secrets
 import sqlite3
 import time
 from contextlib import asynccontextmanager
 
+import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -23,6 +25,7 @@ from commerce import (
     transaction,
 )
 from genie import respond
+from groups import router
 
 transport = server.streamable_http_app()
 
@@ -35,6 +38,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Twiggy", lifespan=lifespan)
+app.include_router(router)
 app.mount("/static", StaticFiles(directory="static"))
 
 
@@ -45,7 +49,13 @@ def home():
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    with transaction() as db:
+        db.execute("select 1")
+    return {
+        "ok": True,
+        "storage": "postgres" if os.getenv("DATABASE_URL") else "sqlite",
+        "gemini_configured": bool(os.getenv("GEMINI_API_KEY")),
+    }
 
 
 def session(db, uid):
@@ -62,8 +72,9 @@ def evaluate(p: Profile):
         return session(
             db,
             db.execute(
-                "insert into users(profile) values(?)", (p.model_dump_json(),)
-            ).lastrowid,
+                "insert into users(profile) values(?) returning id",
+                (p.model_dump_json(),),
+            ).fetchone()[0],
         )
 
 
@@ -92,10 +103,10 @@ def signup(u: Signup):
     with transaction() as db:
         try:
             uid = db.execute(
-                "insert into users(email,password,profile) values(?,?,?)",
+                "insert into users(email,password,profile) values(?,?,?) returning id",
                 (u.email.lower(), pw, u.profile.model_dump_json()),
-            ).lastrowid
-        except sqlite3.IntegrityError:
+            ).fetchone()[0]
+        except (sqlite3.IntegrityError, psycopg.errors.UniqueViolation):
             raise HTTPException(409, "Email already registered")
         return session(db, uid)
 
@@ -161,6 +172,7 @@ def update(p: Profile, request: Request):
     with transaction() as db:
         uid = principal.get()
         db.execute("update users set profile=? where id=?", (p.model_dump_json(), uid))
+        db.execute("delete from invites where uid=?", (uid,))
         db.execute("delete from cart where uid=?", (uid,))
         db.execute("delete from previews where uid=?", (uid,))
     chats.pop(request.state.key, None)
