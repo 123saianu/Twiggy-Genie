@@ -365,3 +365,40 @@ class TestCommerce(unittest.TestCase):
             c = self.tool("view_cart")
             self.assertLessEqual(c["total"], 300)
             self.assertLessEqual(c["eta_minutes"], 30)
+
+    def test_dairy_aliases_and_unknowns(self):
+        from unittest.mock import patch
+
+        aliases = [
+            "butter",
+            "cheese",
+            "cream",
+            "curd",
+            "dairy",
+            "ghee",
+            "paneer",
+            "yogurt",
+        ]
+        self.assertEqual(db.normalize(aliases), {"dairy"})
+        with patch("genie.propose", return_value={"exclude_allergens": aliases}):
+            rows = self.chat("a vegetarian dinner without dairy under 350")
+        self.assertEqual(rows[-1]["kind"], "preview")
+        self.assertNotIn("dairy", self.tool("view_cart")["items"][0]["allergens"])
+        self.assertFalse(
+            self.tool("search_restaurants", exclude_allergens=["mustard"])[
+                "restaurants"
+            ]
+        )
+        self.user({**self.p, "allergens": ["cheese"]})
+        self.tool(
+            "add_to_cart",
+            True,
+            dish_id=next(
+                d["id"]
+                for d in db.dishes.values()
+                if "dairy" in d["allergens"]
+                and d["veg_type"] == "veg"
+                and db.restaurants[d["restaurant_id"]]["city"] == "Bengaluru"
+                and db.restaurants[d["restaurant_id"]]["is_open"]
+            ),
+        )

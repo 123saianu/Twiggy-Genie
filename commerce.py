@@ -69,12 +69,37 @@ def normalize(names):
     result = set()
     for name in names:
         n = name.strip().lower().replace(" ", "_").replace("-", "_").rstrip("s")
-        if n == "nut":
+        if n in {
+            "milk",
+            "milk_product",
+            "dairy_product",
+            "milk_powder",
+            "milk_solid",
+            "milk_protein",
+            "butter",
+            "cheese",
+            "cream",
+            "curd",
+            "ghee",
+            "paneer",
+            "yogurt",
+            "yoghurt",
+            "whey",
+            "casein",
+            "lactose",
+            "buttermilk",
+            "dahi",
+            "khoya",
+            "malai",
+            "ice_cream",
+            "dairy",
+        }:
+            result.add("dairy")
+        elif n == "nut":
             result.update(["peanut", "tree_nut"])
         else:
             result.add(
                 {
-                    "milk": "dairy",
                     "groundnut": "peanut",
                     "soya": "soy",
                     "treenut": "tree_nut",
