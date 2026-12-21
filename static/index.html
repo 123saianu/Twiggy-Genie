@@ -21,10 +21,12 @@
           <div class="suggestions">
             <button>Spicy veg under ₹300 in 30 minutes</button
             ><button>Something mild for lunch</button
-            ><button>Paneer for two</button><button>My usual</button>
+            ><button>Paneer for two</button><button>My usual</button
+            ><button>Suggest now</button><button>Weather picks</button>
           </div>
         </div>
         <div id="messages"></div>
+        <small id="voiceState" role="status"></small>
       </div>
       <form id="chat">
         <input
@@ -37,13 +39,48 @@
         ><button id="send" aria-label="Send">↑</button>
       </form>
       <footer>
-        Simulated orders · Check your profile before ordering
-        <button id="sound">Read aloud · Off</button>
+        Simulated orders · Search text may be sent to Gemini
+        <select id="language" aria-label="Voice language">
+          <option value="en-IN">India · English</option>
+          <option value="hi-IN">हिन्दी</option></select
+        ><button id="sound">Read aloud · Off</button>
       </footer>
     </section>
     <aside>
       <h2>Your cart <span id="count">0</span></h2>
       <div id="prefs"></div>
+      <div id="sharing">
+        <button id="invite">Start group order</button>
+        <div hidden id="host">
+          <p>
+            Anyone with this link can add dishes for 30 minutes. Only you can
+            check out.
+          </p>
+          <input id="link" readonly aria-label="Invitation link" /><button
+            id="copy"
+          >
+            Copy link</button
+          ><button id="stop">Close link</button>
+        </div>
+        <div hidden id="guest">
+          <b id="groupcity"></b>
+          <p>
+            Check your diet and city. Search for a dish to add to the host’s
+            cart.
+          </p>
+          <form id="lookup">
+            <input
+              id="term"
+              aria-label="Group dish"
+              placeholder="Try dosa"
+              required
+            /><button>Find dishes</button>
+          </form>
+          <div id="matches"></div>
+          <button id="leave">Leave group</button>
+        </div>
+        <div id="notice" role="status"></div>
+      </div>
       <div id="lines"></div>
       <div id="total"></div>
       <div id="actions" hidden>
@@ -51,6 +88,13 @@
         ><button id="clear">Clear cart</button>
       </div>
       <div id="track"></div>
+      <a
+        class="credit"
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noopener"
+        >Weather by Open-Meteo</a
+      >
     </aside>
   </main>
   <dialog id="modal">

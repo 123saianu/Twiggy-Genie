@@ -204,6 +204,8 @@ async def chat(m: Message, request: Request):
                     kind, reply = await respond(m.text, state, q)
                     for word in reply.split():
                         await q.put({"delta": word + " "})
+                    if "choice_count" in state:
+                        await q.put({"choices": state.pop("choice_count")})
                     await q.put({"kind": kind})
                 finally:
                     await q.put(None)

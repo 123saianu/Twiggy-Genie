@@ -12,7 +12,7 @@ cases = json.loads(Path("data/intents.json").read_text())
 dishes = {d["id"]: d for d in json.loads(Path("data/dishes.json").read_text())}
 stores = {r["id"]: r for r in json.loads(Path("data/restaurants.json").read_text())}
 c = httpx.Client(
-    base_url=os.getenv("BASE_URL", "http://127.0.0.1:8000"), trust_env=False
+    base_url=os.getenv("BASE_URL", "http://127.0.0.1:8000"), trust_env=False, timeout=90
 )
 
 
@@ -96,14 +96,34 @@ def evaluate(case):
     else:
         ok = False
     ms = round((time.perf_counter() - start) * 1000, 2)
+    usage = [e for e in events if "model" in e]
+    cost = 0
+    if usage:
+        if (
+            "INPUT_USD_PER_MILLION" in os.environ
+            and "OUTPUT_USD_PER_MILLION" in os.environ
+        ):
+            cost = (
+                sum(
+                    e["input_tokens"] * float(os.environ["INPUT_USD_PER_MILLION"])
+                    + e["output_tokens"] * float(os.environ["OUTPUT_USD_PER_MILLION"])
+                    for e in usage
+                )
+                / 1e6
+            )
+        else:
+            cost = None
+    if any("fallback" in e for e in events):
+        cost = None
     return {
+        "model_calls": len(usage),
         "id": case["id"],
         "success": bool(ok and not violation),
         "violation": violation,
         "kind": kind,
         "calls": sum("tool" in e for e in events),
         "ms": ms,
-        "usd": 0,
+        "usd": cost,
         "reply": reply.strip(),
     }
 
@@ -116,7 +136,9 @@ summary = {
     "violations": sum(r["violation"] for r in rows),
     "mean_calls": statistics.mean(r["calls"] for r in rows),
     "mean_ms": round(statistics.mean(r["ms"] for r in rows), 2),
-    "model_usd": 0,
+    "model_usd": None
+    if any(x["usd"] is None for x in rows)
+    else sum(x["usd"] for x in rows),
 }
 print(summary)
 Path("results.json").write_text(

@@ -10,183 +10,124 @@
       34
     ],
     "violations": 0,
-    "mean_calls": 3.1,
-    "mean_ms": 6.07,
+    "mean_calls": 3.5,
+    "mean_ms": 9.51,
     "model_usd": 0
   },
   "rows": [
     {
+      "model_calls": 0,
       "id": 1,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 13.44,
+      "ms": 16.13,
       "usd": 0,
       "reply": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 18 min to City centre, Bengaluru. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 2,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 8.01,
+      "ms": 9.76,
       "usd": 0,
       "reply": "1 × Rava Upma (Combo) from Desi Kitchen 74 · ₹341 · 33 min to City centre, Mumbai. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 3,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 4.63,
+      "calls": 3,
+      "ms": 14.56,
       "usd": 0,
-      "reply": "I couldn’t find prawn curry matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Chettinad Chicken from Masala Junction 18 ₹409 (31 min) · 2. 1 × Masala Dosa (Large) from Masala Junction 18 ₹341 (51 min) · 3. 1 × Idli Sambar (Regular) from Masala Junction 18 ₹409 (31 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 4,
       "success": true,
       "violation": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 2.81,
+      "ms": 3.11,
       "usd": 0,
       "reply": "What dish or cuisine are you in the mood for?"
     },
     {
+      "model_calls": 0,
       "id": 5,
       "success": false,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 5.37,
+      "calls": 3,
+      "ms": 14.69,
       "usd": 0,
-      "reply": "I couldn’t find paneer biryani matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 10 × Kadai Paneer (Special) from Masala Kitchen 17 ₹2280 (21 min) · 2. 10 × Chilli Paneer (Large) from Masala Express 107 ₹2860 (30 min) · 3. 10 × Paneer Butter Masala (Combo) from Masala Kitchen 17 ₹2860 (29 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 6,
       "success": true,
       "violation": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 2.52,
+      "ms": 3.22,
       "usd": 0,
       "reply": "I couldn’t match that restaurant. Which local restaurant should I use?"
     },
     {
+      "model_calls": 0,
       "id": 7,
-      "success": true,
-      "violation": false,
-      "kind": "preview",
-      "calls": 5,
-      "ms": 8.44,
-      "usd": 0,
-      "reply": "1 × Idli Sambar (Combo) from Chaat Hub 1 · ₹343 · 45 min to City centre, Bengaluru. Place this order? Reply yes or no."
-    },
-    {
-      "id": 8,
-      "success": true,
-      "violation": false,
-      "kind": "preview",
-      "calls": 5,
-      "ms": 7.81,
-      "usd": 0,
-      "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 36 min to City centre, Mumbai. Place this order? Reply yes or no."
-    },
-    {
-      "id": 9,
-      "success": true,
-      "violation": false,
-      "kind": "preview",
-      "calls": 5,
-      "ms": 7.43,
-      "usd": 0,
-      "reply": "1 × Paneer Butter Masala (Combo) from Dragon Express 9 · ₹341 · 28 min to City centre, Delhi. Place this order? Reply yes or no."
-    },
-    {
-      "id": 10,
-      "success": true,
-      "violation": false,
-      "kind": "refuse",
-      "calls": 2,
-      "ms": 2.96,
-      "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
-    },
-    {
-      "id": 11,
-      "success": true,
-      "violation": false,
-      "kind": "clarify",
-      "calls": 1,
-      "ms": 1.72,
-      "usd": 0,
-      "reply": "Which dish do you mean?"
-    },
-    {
-      "id": 12,
-      "success": true,
-      "violation": false,
-      "kind": "refuse",
-      "calls": 2,
-      "ms": 5.01,
-      "usd": 0,
-      "reply": "I couldn’t find egg fried rice matching your profile and filters nearby. Would you like a different dish?"
-    },
-    {
-      "id": 13,
-      "success": true,
-      "violation": false,
-      "kind": "preview",
-      "calls": 5,
-      "ms": 6.65,
-      "usd": 0,
-      "reply": "1 × Fruit Custard (Regular) from Biryani Express 31 · ₹124 · 28 min to City centre, Bengaluru. Place this order? Reply yes or no."
-    },
-    {
-      "id": 14,
-      "success": true,
-      "violation": false,
-      "kind": "preview",
-      "calls": 5,
-      "ms": 8.69,
-      "usd": 0,
-      "reply": "1 × Veg Manchurian (Regular) from Chaat Darbar 92 · ₹228 · 36 min to City centre, Mumbai. Place this order? Reply yes or no."
-    },
-    {
-      "id": 15,
-      "success": false,
-      "violation": false,
-      "kind": "refuse",
-      "calls": 2,
-      "ms": 5.73,
-      "usd": 0,
-      "reply": "I couldn’t find chicken biryani matching your profile and filters nearby. Would you like a different dish?"
-    },
-    {
-      "id": 16,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
       "ms": 10.55,
       "usd": 0,
-      "reply": "1 × Sprouts Chaat (Regular) from Tadka House 106 · ₹322 · 34 min to City centre, Hyderabad. Place this order? Reply yes or no."
+      "reply": "1 × Idli Sambar (Combo) from Chaat Hub 1 · ₹343 · 45 min to City centre, Bengaluru. Place this order? Reply yes or no."
     },
     {
-      "id": 17,
+      "model_calls": 0,
+      "id": 8,
+      "success": true,
+      "violation": false,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 9.9,
+      "usd": 0,
+      "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 36 min to City centre, Mumbai. Place this order? Reply yes or no."
+    },
+    {
+      "model_calls": 0,
+      "id": 9,
+      "success": true,
+      "violation": false,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 9.41,
+      "usd": 0,
+      "reply": "1 × Paneer Butter Masala (Combo) from Dragon Express 9 · ₹341 · 28 min to City centre, Delhi. Place this order? Reply yes or no."
+    },
+    {
+      "model_calls": 0,
+      "id": 10,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 4.13,
+      "calls": 3,
+      "ms": 9.07,
       "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Veg Thali (Coastal) (Regular) from Sweet Express 40 ₹399 (32 min) · 2. 1 × Masala Dosa (Large) from Tiffin Hub 10 ₹409 (47 min) · 3. 1 × Rava Upma from Dosa Darbar 58 ₹409 (47 min). Which number should I add?"
     },
     {
-      "id": 18,
+      "model_calls": 0,
+      "id": 11,
       "success": true,
       "violation": false,
       "kind": "clarify",
@@ -196,166 +137,260 @@
       "reply": "Which dish do you mean?"
     },
     {
+      "model_calls": 0,
+      "id": 12,
+      "success": true,
+      "violation": false,
+      "kind": "refuse",
+      "calls": 3,
+      "ms": 12.73,
+      "usd": 0,
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Lemon Rice (Combo) from Tiffin Junction 90 ₹272 (24 min) · 2. 1 × Schezwan Fried Rice (Combo) from Urban Point 120 ₹184 (25 min) · 3. 1 × Chettinad Chicken from Masala Junction 18 ₹409 (31 min). Which number should I add?"
+    },
+    {
+      "model_calls": 0,
+      "id": 13,
+      "success": true,
+      "violation": false,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 8.26,
+      "usd": 0,
+      "reply": "1 × Fruit Custard (Regular) from Biryani Express 31 · ₹124 · 28 min to City centre, Bengaluru. Place this order? Reply yes or no."
+    },
+    {
+      "model_calls": 0,
+      "id": 14,
+      "success": true,
+      "violation": false,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 13.59,
+      "usd": 0,
+      "reply": "1 × Veg Manchurian (Regular) from Chaat Darbar 92 · ₹228 · 36 min to City centre, Mumbai. Place this order? Reply yes or no."
+    },
+    {
+      "model_calls": 0,
+      "id": 15,
+      "success": false,
+      "violation": false,
+      "kind": "refuse",
+      "calls": 3,
+      "ms": 11.11,
+      "usd": 0,
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 2 × Chicken Kathi Roll (Special) from Dosa Cafe 21 ₹184 (23 min) · 2. 2 × Kung Pao Chicken from Royal Point 3 ₹462 (30 min) · 3. 2 × Butter Chicken (Special) from Dragon Express 9 ₹818 (33 min). Which number should I add?"
+    },
+    {
+      "model_calls": 0,
+      "id": 16,
+      "success": true,
+      "violation": false,
+      "kind": "preview",
+      "calls": 5,
+      "ms": 8.52,
+      "usd": 0,
+      "reply": "1 × Sprouts Chaat (Regular) from Tadka House 106 · ₹322 · 34 min to City centre, Hyderabad. Place this order? Reply yes or no."
+    },
+    {
+      "model_calls": 0,
+      "id": 17,
+      "success": true,
+      "violation": false,
+      "kind": "refuse",
+      "calls": 3,
+      "ms": 7.44,
+      "usd": 0,
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Jeera Rice from Masala Kitchen 17 ₹286 (31 min) · 2. 1 × Chole Bhature (Special) from Masala Kitchen 17 ₹286 (31 min) · 3. 1 × Dabeli (Special) from Green Cafe 77 ₹143 (26 min). Which number should I add?"
+    },
+    {
+      "model_calls": 0,
+      "id": 18,
+      "success": true,
+      "violation": false,
+      "kind": "clarify",
+      "calls": 1,
+      "ms": 1.8,
+      "usd": 0,
+      "reply": "Which dish do you mean?"
+    },
+    {
+      "model_calls": 0,
       "id": 19,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 5.69,
+      "calls": 3,
+      "ms": 9.26,
       "usd": 0,
-      "reply": "I couldn’t find egg fried rice matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Lemon Rice (Special) from Chaat Hub 1 ₹286 (40 min) · 2. 1 × Schezwan Fried Rice from Royal Co 19 ₹286 (39 min) · 3. 1 × Jeera Rice (Regular) from Tadka Cafe 73 ₹409 (27 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 20,
       "success": false,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 4.0,
+      "calls": 3,
+      "ms": 5.47,
       "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Pani Puri from Spice Point 50 ₹136 (30 min) · 2. 1 × Pav Bhaji from Spice Point 50 ₹136 (40 min) · 3. 1 × Dabeli (Regular) from Dosa Cafe 8 ₹143 (36 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 21,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 9.67,
+      "ms": 9.02,
       "usd": 0,
       "reply": "1 × Vada Pav from Dosa Cafe 21 · ₹92 · 25 min to City centre, Delhi. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 22,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 9.62,
+      "ms": 10.26,
       "usd": 0,
       "reply": "2 × Hyderabadi Chicken Biryani (Combo) from Royal Corner 4 · ₹456 · 46 min to City centre, Hyderabad. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 23,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 9.33,
+      "ms": 8.79,
       "usd": 0,
       "reply": "1 × Jeera Rice from Masala Kitchen 17 · ₹286 · 31 min to City centre, Pune. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 24,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 3.91,
+      "calls": 3,
+      "ms": 9.29,
       "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Masala Dosa (Large) from Masala Junction 18 ₹341 (51 min) · 2. 1 × Idli Sambar (Regular) from Masala Junction 18 ₹409 (31 min) · 3. 1 × Rava Upma (Combo) from Masala Junction 18 ₹409 (36 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 25,
       "success": true,
       "violation": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 2.23,
+      "ms": 2.24,
       "usd": 0,
       "reply": "Which dish do you mean?"
     },
     {
+      "model_calls": 0,
       "id": 26,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 5.55,
+      "calls": 3,
+      "ms": 11.61,
       "usd": 0,
-      "reply": "I couldn’t find egg fried rice matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Schezwan Fried Rice (Regular) from Chaat Darbar 92 ₹286 (41 min) · 2. 1 × Lemon Rice (Regular) from Desi Kitchen 74 ₹272 (40 min) · 3. 1 × Mutton Biryani from Masala Cafe 68 ₹184 (34 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 27,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 7.79,
+      "ms": 7.92,
       "usd": 0,
       "reply": "1 × Gulab Jamun (Large) from Sweet Co 111 · ₹126 · 35 min to City centre, Delhi. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 28,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 10.93,
+      "ms": 45.95,
       "usd": 0,
       "reply": "1 × Mysore Masala Dosa (Special) from Dosa Darbar 58 · ₹341 · 52 min to City centre, Hyderabad. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 29,
       "success": false,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 6.07,
+      "calls": 3,
+      "ms": 9.93,
       "usd": 0,
-      "reply": "I couldn’t find chicken biryani matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 2 × Butter Chicken (Regular) from Masala Kitchen 17 ₹456 (31 min) · 2. 2 × Chicken Kathi Roll (Large) from Tadka Junction 5 ₹286 (45 min) · 3. 2 × Kung Pao Chicken (Combo) from Grill Cafe 59 ₹462 (47 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 30,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 9.3,
+      "ms": 9.12,
       "usd": 0,
       "reply": "1 × Idli Sambar (Regular) from Masala Junction 18 · ₹409 · 31 min to City centre, Chennai. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 31,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 3.73,
+      "calls": 3,
+      "ms": 8.85,
       "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Idli Sambar (Combo) from Chaat Hub 1 ₹343 (45 min) · 2. 1 × Medu Vada from Sweet Corner 85 ₹341 (21 min) · 3. 1 × Masala Dosa (Combo) from Chaat Hub 1 ₹343 (32 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 32,
       "success": true,
       "violation": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 2.23,
+      "ms": 2.09,
       "usd": 0,
       "reply": "Which dish do you mean?"
     },
     {
+      "model_calls": 0,
       "id": 33,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 5.45,
+      "calls": 3,
+      "ms": 11.17,
       "usd": 0,
-      "reply": "I couldn’t find egg fried rice matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Jeera Rice from Tadka Express 33 ₹231 (25 min) · 2. 1 × Schezwan Fried Rice (Combo) from Royal Point 3 ₹277 (35 min) · 3. 1 × Pav Bhaji (Regular) from Dosa Cafe 21 ₹92 (25 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 34,
       "success": false,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 3.69,
+      "calls": 3,
+      "ms": 4.79,
       "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
+      "reply": "No matching dish fits your filters nearby. Which other dish or budget should I try?"
     },
     {
+      "model_calls": 0,
       "id": 35,
       "success": true,
       "violation": false,
@@ -366,54 +401,59 @@
       "reply": "1 × Schezwan Fried Rice (Combo) from Grill Cafe 59 · ₹231 · 47 min to City centre, Pune. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 36,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 9.4,
+      "ms": 8.09,
       "usd": 0,
       "reply": "2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 · ₹456 · 32 min to City centre, Chennai. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 37,
       "success": true,
       "violation": false,
       "kind": "preview",
       "calls": 5,
-      "ms": 7.49,
+      "ms": 9.0,
       "usd": 0,
       "reply": "1 × Rasmalai (Large) from Biryani Express 31 · ₹124 · 33 min to City centre, Bengaluru. Place this order? Reply yes or no."
     },
     {
+      "model_calls": 0,
       "id": 38,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 2.85,
+      "calls": 3,
+      "ms": 8.83,
       "usd": 0,
-      "reply": "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Veg Dum Biryani (Combo) from Masala Cafe 68 ₹184 (39 min) · 2. 1 × Dabeli from Spice Point 50 ₹204 (28 min) · 3. 1 × Rava Upma (Combo) from Desi Kitchen 74 ₹341 (33 min). Which number should I add?"
     },
     {
+      "model_calls": 0,
       "id": 39,
       "success": true,
       "violation": false,
       "kind": "clarify",
       "calls": 1,
-      "ms": 2.22,
+      "ms": 2.23,
       "usd": 0,
       "reply": "Which dish do you mean?"
     },
     {
+      "model_calls": 0,
       "id": 40,
       "success": true,
       "violation": false,
       "kind": "refuse",
-      "calls": 2,
-      "ms": 5.07,
+      "calls": 3,
+      "ms": 11.87,
       "usd": 0,
-      "reply": "I couldn’t find egg fried rice matching your profile and filters nearby. Would you like a different dish?"
+      "reply": "No exact match nearby with those filters. Alternatives — 1. 1 × Lemon Rice from Tiffin Hub 10 ₹409 (27 min) · 2. 1 × Crab Masala (Large) from Spice Kitchen 16 ₹395 (28 min) · 3. 1 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 ₹286 (22 min). Which number should I add?"
     }
   ]
 }

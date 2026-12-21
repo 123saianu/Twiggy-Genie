@@ -1,6 +1,12 @@
 # Twiggy Genie
 
-A six-city food ordering demo built with FastAPI, SQLite, the official MCP Python SDK and a dependency-free browser UI. The supplied v1 JSON files are included unchanged. The app reads 120 restaurants and 3,000 dishes at startup. All transactions are simulated.
+A six-city food ordering demo built with FastAPI, SQLite or PostgreSQL, the official MCP Python SDK and a dependency-free browser UI. The supplied v1 JSON files are included unchanged. The app reads 120 restaurants and 3,000 dishes at startup. All transactions are simulated.
+
+## Live demo
+
+[Open Genie](https://twiggy-genie-5wze.onrender.com) · [Health and configuration](https://twiggy-genie-5wze.onrender.com/health) · [API docs](https://twiggy-genie-5wze.onrender.com/docs) · [GitHub Actions](https://github.com/123saianu/Twiggy-Genie/actions)
+
+Use `POST https://twiggy-genie-5wze.onrender.com/api/eval/token` to mint a fresh token and connect to `https://twiggy-genie-5wze.onrender.com/mcp` over Streamable HTTP. Open the health page first to wake the free service. Use fictitious profiles and addresses. The health response identifies the active database and whether the server has a Gemini key. A configured key alone does not establish a successful model call.
 
 ## Run locally
 
@@ -19,26 +25,33 @@ Open [Genie](http://127.0.0.1:8000). Each new tab without a session gets a demo 
 
 - Try “Spicy veg under ₹300 in 30 minutes” in Bengaluru. Review the item, price and ETA. Reply “yes” or “no”.
 - Clear the cart, then try “spicy paneer”, “make it two”, “swap the paneer for something less spicy”. Review the updated preview. Try “order 10 paneer” with an empty cart to see two approvals.
-- After placement try “track order”, “cancel my order” within 30 seconds, or “my usual” for a recent single-line, uncancelled order.
+- After placement try “track order”, “cancel my order” within 30 seconds, or “my usual” to repeat the most frequent eligible dish and portion count among your last 20 uncancelled orders.
 - Basic Hinglish includes “kuch teekha 300 ke andar”, “haan” and “nahi”. On supported browsers the microphone fills the input for review. Read aloud is opt-in. Voice support depends on browser permissions, HTTPS or localhost, and browser speech services.
+
+## Try the new features
+
+- Choose **Suggest now** for India-time picks. **Weather picks** uses city-centre coordinates with [Open-Meteo](https://open-meteo.com/), cached for 15 minutes. If unavailable, Genie labels the fallback. Select a numbered suggestion, then approve its preview.
+- Try “kuch teekha teen sau ke andar bina moongfali ke”, “kuch aur”, “do kar do”, “haan ji” or “mera usual”. The local parser handles a limited vocabulary. One dish per turn works best.
+- Select **Start group order**, copy the link and open it in another browser. Guests verify their own profile, find a dish and add it. The host sees updates every five seconds and approves the final cart. The link closes after 30 minutes, revocation, replacement, profile changes or checkout.
+- To test a physical mic, open the HTTPS demo on a supported device, enable Read aloud, select a language and tap the mic. Say “spicy paneer”, verify the recognised words and press Send. Listen for the preview, then say “no” and send it to decline. Browser speech services may process audio remotely. Speech is never auto-submitted.
 
 ## Get an MCP bearer token
 
 ```powershell
-$base = 'http://127.0.0.1:8000'
+$base = 'https://twiggy-genie-5wze.onrender.com'
 $body = '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 $token = (Invoke-RestMethod -Method Post -Uri "$base/api/eval/token" -ContentType 'application/json' -Body $body).token
 $token
 ```
 
 ```bash
-curl -sS http://127.0.0.1:8000/api/eval/token -H 'Content-Type: application/json' \
+curl -sS https://twiggy-genie-5wze.onrender.com/api/eval/token -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
 Each call creates a fresh isolated user and returns `{"token":"..."}`. Diet accepts veg, jain, eggetarian or nonveg. Optional address, lat and lng specify the destination. Budget defaults to ₹500. Sessions expire in 24 hours.
 
-In MCP Inspector select **Streamable HTTP**, URL `http://127.0.0.1:8000/mcp` and header `Authorization: Bearer <token>`. Use the Inspector proxy for cross-origin browser connections. Connect, list tools and try these arguments. The official Python SDK smoke client is also included.
+In MCP Inspector select **Streamable HTTP**, URL `https://twiggy-genie-5wze.onrender.com/mcp` and header `Authorization: Bearer <token>`. Use the Inspector proxy for cross-origin browser connections. Connect, list tools and try these arguments. The official Python SDK smoke client is also included.
 
 | Tool | Example JSON |
 |---|---|
@@ -75,21 +88,31 @@ python smoke.py
 python evaluate.py
 ```
 
-Seven integration tests passed. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
+All 18 tests passed independently on SQLite and PostgreSQL. The Gemini test uses controlled provider responses. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
 
 | Local HTTP run, all 40 v1 cases | Result |
 |---|---:|
 | Task successes | 35/40 (87.5%) |
 | Cases with detected constraint violations | 0 |
-| Mean tool calls per case | 3.10 |
-| Mean response time per case | 6.07 ms |
+| Mean tool calls per case | 3.50 |
+| Mean response time per case | 9.51 ms |
 | Model spend | $0 |
 
 See [results.json](results.json) for every reply and timing. The harness creates a fresh user, streams the request over loopback and follows previews with yes, including a second yes when requested. Time includes those turns and excludes user creation, human think time and delivery. Tool counts use the trace. Cost excludes hosting. The script checks catalogue attributes, totals, ETA and spice where requested, premature placement, approval outcomes and matching order lines. It uses structured response kinds and simple text checks. It cannot establish general language accuracy or real-world food safety.
 
-Five safe refusals count as misses. Pune lacks paneer biryani (5) and chicken biryani (29), Delhi lacks chicken biryani (15), and Mumbai and Hyderabad lack matching desserts within ₹150 (20, 34). Case 6 asks for Spice House 7, while R007 is Dosa Junction 7. The clarification counts as a success. A separate test targets the actual injected restaurant. The high-value flow is exercised separately because case 5 cannot reach checkout locally.
+Five cases return alternatives and still count as misses because the original requests are unavailable. No substitute is added until a user chooses it. Pune lacks paneer biryani (5) and chicken biryani (29), Delhi lacks chicken biryani (15), and Mumbai and Hyderabad lack matching desserts within ₹150 (20, 34). Case 6 asks for Spice House 7, while R007 is Dosa Junction 7. The clarification counts as a success. A separate test targets the actual injected restaurant. The high-value flow is exercised separately using a real high-value cart and a separate choice of an offered alternative in case 5.
 
-## Deployment
+The measured run uses the local planner without a Gemini key. For a model-enabled run, provide INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION to the evaluator for the chosen model. Rates apply to input and output including reported thought tokens. Unpriced model use or provider failure yields null cost.
+
+## Render and secrets
+
+Deploy the main branch as one Python 3.12 web service with build command `pip install -r requirements.txt`, start command `uvicorn app:app --host 0.0.0.0 --port $PORT` and health path `/health`. The app accepts Render’s external hostname automatically. Configure these privately on the service and redeploy.
+
+- DATABASE_URL selects a dedicated empty PostgreSQL database. Use the provider’s TLS connection string and a role allowed to create tables. Without this value, local SQLite on free Render is temporary. Switching stores starts a separate dataset of users and orders. Existing sessions need to sign in again.
+- GEMINI_API_KEY enables Gemini function calling for meal searches. GEMINI_MODEL defaults to gemini-3.5-flash. When enabled, the provider receives the search message and cart names and quantities. Avoid sensitive text. The planner limits requests to 100 per process per hour by default via GEMINI_HOURLY_LIMIT. Set provider-side limits as well.
+- After configuring secrets, check /health, run smoke.py with BASE_URL set to the public origin, and verify a search produces a Gemini trace. For local tests use an isolated disposable TWIGGY_TEST_DATABASE_URL only. Tests modify data.
+
+## Docker deployment
 
 Run a single Docker web service with an HTTPS reverse proxy. Set PUBLIC_HOST to the external hostname without scheme, preserve the Host header, disable SSE buffering, allow streaming requests longer than 60 seconds and mount a writable persistent volume at /state. PORT defaults to 8000. The container runs as the twiggy user. For non-container hosts set TWIGGY_DB to a writable persistent file and launch one Uvicorn worker. Run smoke.py against the public URL after deployment.
 

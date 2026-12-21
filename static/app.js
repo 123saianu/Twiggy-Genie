@@ -122,6 +122,7 @@ $("settings").onsubmit = async (e) => {
       ).token;
       sessionStorage.member = "yes";
     }
+    sessionStorage.removeItem("group");
     location.reload();
   } catch (e) {
     $("error").textContent = e.message;
@@ -170,6 +171,17 @@ async function send(s) {
           "↳ " + e.tool + " " + JSON.stringify(e.args),
           "trace",
         );
+      if (e.model || e.fallback)
+        el(
+          messages,
+          "div",
+          e.fallback || "Search assistance · " + e.model,
+          "trace",
+        );
+      if (e.choices)
+        for (let i = 1; i <= e.choices; i++)
+          el(messages, "button", "Choose " + i).onclick = () => send(String(i));
+      if (e.kind === "placed") resetHost();
       if (e.cart) render(e.cart);
       if (e.order)
         watch(e.order).catch((err) => el(messages, "div", err.message));
@@ -183,8 +195,11 @@ async function send(s) {
             send(v);
       scrollEnd();
     });
-    if (speak && reply)
-      speechSynthesis.speak(new SpeechSynthesisUtterance(reply.textContent));
+    if (speak && reply) {
+      const utterance = new SpeechSynthesisUtterance(reply.textContent);
+      utterance.lang = $("language").value;
+      speechSynthesis.speak(utterance);
+    }
     await refresh();
   } catch (e) {
     el(messages, "div", e.message, "bubble");
@@ -212,9 +227,20 @@ const Voice = window.SpeechRecognition || window.webkitSpeechRecognition;
 $("mic").hidden = !Voice;
 $("mic").onclick = () => {
   const v = new Voice();
-  v.lang = "en-IN";
+  v.lang = $("language").value;
+  v.onstart = () => {
+    $("voiceState").textContent = "Listening…";
+    $("mic").disabled = true;
+  };
+  v.onend = () => {
+    $("mic").disabled = false;
+    if ($("voiceState").textContent === "Listening…")
+      $("voiceState").textContent = "";
+  };
   v.onresult = (e) => {
     $("message").value = e.results[0][0].transcript;
+    $("voiceState").textContent = "Review your words and press Send.";
+    $("message").focus();
   };
   v.onerror = () =>
     el(messages, "p", "Voice unavailable. Type your request instead.");
@@ -224,7 +250,7 @@ async function boot() {
   if (!token)
     token = sessionStorage.token = (
       await api("eval/token", {
-        city: "Bengaluru",
+        city: groupCity || "Bengaluru",
         diet: "veg",
         budget: 500,
         allergens: [],
@@ -232,9 +258,124 @@ async function boot() {
     ).token;
   await refresh();
 }
+const params = new URLSearchParams(location.hash.slice(1));
+const guestCode = params.get("join");
+const groupCity = [
+  "Bengaluru",
+  "Delhi",
+  "Pune",
+  "Mumbai",
+  "Chennai",
+  "Hyderabad",
+].find((x) => x === params.get("city"));
+let timer;
+function resetHost() {
+  clearInterval(timer);
+  $("host").hidden = true;
+  $("link").value = "";
+  $("invite").hidden = !!guestCode;
+  sessionStorage.removeItem("group");
+}
+function showHost(link, expires) {
+  resetHost();
+  if (expires <= Date.now()) return;
+  sessionStorage.group = JSON.stringify({ link, expires });
+  $("link").value = link;
+  $("host").hidden = false;
+  $("invite").hidden = true;
+  timer = setInterval(async () => {
+    if (expires <= Date.now()) return resetHost();
+    if (!busy && !document.hidden)
+      try {
+        render(await api("tools/view_cart", {}));
+      } catch {
+        resetHost();
+      }
+  }, 5000);
+}
+function notice(e) {
+  $("notice").textContent = e.message || e;
+}
+$("invite").onclick = async () => {
+  try {
+    let r = await api("group", {});
+    showHost(
+      location.origin + "/#join=" + r.code + "&city=" + r.city,
+      Date.now() + 1800000,
+    );
+  } catch (e) {
+    notice(e);
+  }
+};
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("link").value);
+    notice("Link copied");
+  } catch {
+    $("link").select();
+    notice("Copy the selected link");
+  }
+};
+$("stop").onclick = async () => {
+  try {
+    await api("group", undefined, "DELETE");
+    resetHost();
+    notice("Link closed");
+  } catch (e) {
+    notice(e);
+  }
+};
+$("leave").onclick = () => location.assign(location.pathname + "?personal=1");
+$("lookup").onsubmit = async (e) => {
+  e.preventDefault();
+  const list = $("matches");
+  list.replaceChildren();
+  try {
+    const r = await api("tools/search_restaurants", {
+      query: $("term").value.trim(),
+    });
+    for (const place of r.restaurants)
+      for (const dish of place.dishes) {
+        if (list.children.length >= 10) break;
+        const b = el(
+          list,
+          "button",
+          "+ " + dish.name + " · ₹" + dish.price + " · " + place.name,
+        );
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            await api("group/add", {
+              code: guestCode,
+              dish_id: dish.id,
+              quantity: 1,
+            });
+            notice("Added " + dish.name + " to the group cart");
+          } catch (e) {
+            notice(e);
+          } finally {
+            b.disabled = false;
+          }
+        };
+      }
+    if (!list.children.length) notice("No matching dishes.");
+  } catch (e) {
+    notice(e);
+  }
+};
+if (guestCode) {
+  $("guest").hidden = false;
+  $("invite").hidden = true;
+  $("groupcity").textContent = "Group order · " + (groupCity || "Check link");
+  document.body.classList.add("joining");
+} else if (sessionStorage.group) {
+  const g = JSON.parse(sessionStorage.group);
+  showHost(g.link, g.expires);
+}
 boot().catch((e) => {
   if (e.message.includes("Bearer")) {
     sessionStorage.clear();
+    sessionStorage.removeItem("group");
     location.reload();
   } else el(messages, "p", e.message);
 });

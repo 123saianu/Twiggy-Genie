@@ -1,9 +1,10 @@
-"""Deterministic multi-turn planner. Only user text is parsed."""
+"""Bounded tool planner. The model never receives a checkout credential."""
 
 import re
 
 from mcp.server.fastmcp.exceptions import ToolError
 
+from assistant_tools import occasion, propose, translate, usual
 from commerce import allowed, dishes, normalize, restaurants, server
 
 names = sorted(
@@ -124,17 +125,23 @@ async def respond(text, state, events):
         )
 
     s = (
-        text.lower()
+        translate(text.lower().strip(" .!?"))
         .strip(" .!?")
         .replace("biryanis", "biryani")
         .replace("sau rupaye", "100 rupees")
     )
     s = re.sub(r"(\d+)\s*(?:rupaye|rupees)?\s*ke andar", r"under \1", s)
     s = re.sub(r"(\w+) nahi chahiye", r"without \1", s)
+    offers = state.pop("offers", [])
     pending = state.pop("pending", None)
     try:
         if s in ("yes", "yes please", "haan", "ha", "confirm"):
             if not pending:
+                if offers:
+                    state["offers"] = offers
+                    return "clarify", "Which option number should I add?"
+                if state.pop("keep", False):
+                    return await preview()
                 return "clarify", "Which meal should I preview first?"
             result = await call("place_order", confirmation_id=pending)
             if result.get("confirmation_id"):
@@ -143,6 +150,7 @@ async def respond(text, state, events):
             state.clear()
             await events.put({"order": result["order"]})
             return "placed", result["message"]
+        state.pop("keep", None)
         if s in ("no", "nope", "nahi", "stop", "cancel"):
             return "declined", "Nothing placed. Your cart is still available."
         cancel = s in (
@@ -158,6 +166,28 @@ async def respond(text, state, events):
             await events.put({"order": o})
             return "status", o["status"].replace("_", " ")
         cart = await call("view_cart")
+        if offers and s in (
+            "first",
+            "second",
+            "third",
+            "1",
+            "2",
+            "3",
+            "add it",
+            "pehla",
+            "dusra",
+        ):
+            idx = {"second": 1, "third": 2, "2": 1, "3": 2, "dusra": 1}.get(s, 0)
+            if idx >= len(offers):
+                state["offers"] = offers
+                return "clarify", "Which listed option would you like?"
+            offer = offers[idx]
+            if cart != offer["cart"]:
+                return "clarify", "Your cart changed. Would you like fresh options?"
+            await call("add_to_cart", **offer["args"])
+            state["clarifying"] = False
+            return await preview()
+
         items = cart["items"]
         if s in ("preview", "checkout", "view cart", "show cart", "place order"):
             return (
@@ -169,12 +199,24 @@ async def respond(text, state, events):
             state.clear()
             return "cleared", "Cart cleared."
         if s in ("my usual", "usual", "reorder", "order my usual"):
-            o = await call("track_order")
-            if items or o["status"] == "CANCELLED" or len(o["items"]) != 1:
-                return "clarify", "Which dish should I repeat?"
-            i = o["items"][0]
-            await call("add_to_cart", dish_id=i["id"], quantity=i["quantity"])
+            favorite = usual()
+            if not favorite or items:
+                return "clarify", "Which dish would you like to order?"
+            await call("add_to_cart", dish_id=favorite[0], quantity=favorite[1])
             return await preview()
+        if s in (
+            "something else",
+            "another option",
+            "cheaper",
+            "something cheaper",
+            "make it cheaper",
+            "cheaper option",
+        ):
+            if len(items) != 1:
+                return "clarify", "Which dish should I replace?"
+            s = "swap for " + s
+        if s in ("make it mild", "make it milder", "make it less spicy"):
+            s = "swap for less spicy"
         s = re.sub(r"\b(two|do plate)\b", "2", s)
         s = re.sub(r"\bthree\b", "3", s)
         qty = number(
@@ -197,6 +239,7 @@ async def respond(text, state, events):
                     return "clarify", "How many portions?"
                 cap = state.get("filters", {}).get("max_price")
                 if cap and cart["total"] + (qty - old["quantity"]) * old["price"] > cap:
+                    state["keep"] = True
                     return (
                         "clarify",
                         "That exceeds your requested limit. Keep the original quantity?",
@@ -212,6 +255,22 @@ async def respond(text, state, events):
             return "clarify", "How many portions, from 1 to 50?"
         f = state.get("filters", {}).copy() if items or state.get("clarifying") else {}
         extra = constraints(s)
+        planned = {} if swap else await propose(text, cart, events)
+        if "quantity" in planned and qty == 1 and not re.search(r"\b(?:one|1)\b", s):
+            qty = planned.pop("quantity")
+        for key in ("max_price", "max_eta_minutes", "min_spice", "max_spice", "diet"):
+            if key in planned and key not in f:
+                extra.setdefault(key, planned[key])
+        if "exclude_allergens" in planned:
+            extra["exclude_allergens"] = sorted(
+                set(extra.get("exclude_allergens", []))
+                | normalize(planned["exclude_allergens"])
+            )
+        if "max_spice" in extra:
+            f.pop("min_spice", None)
+        if "min_spice" in extra:
+            f.pop("max_spice", None)
+
         if swap:
             f.pop("min_spice", None)
             if "less spicy" in s or "milder" in s:
@@ -250,20 +309,33 @@ async def respond(text, state, events):
             (c for c in cuisines if c in s or (c == "desserts" and "dessert" in s)),
             None,
         )
-        dish = dish or next(
-            (w for w in words if re.search(r"\b" + w + r"\b", clean)), None
+        dish = (
+            dish
+            or planned.get("query")
+            or next((w for w in words if re.search(r"\b" + w + r"\b", clean)), None)
         )
         if re.search(r"\b(pizza|burger|pasta|sushi|taco|momos?)\b", clean):
             return (
                 "refuse",
                 "That isn’t on the local menu. Would you like a different dish?",
             )
+        cuisine = cuisine or planned.get("cuisine")
+        suggestions = bool(
+            re.search(
+                r"\b(suggest|suggestions|recommendations|weather|options|show me|recommend)\b",
+                s,
+            )
+        )
+        theme, preferred = await occasion("weather" in s) if suggestions else ("", ())
+        if swap and "cheaper" in s:
+            args["max_price"] = min(args.get("max_price", 10**9), old["price"] - 1)
         if cuisine and cuisine != "biryani":
             args["cuisine"] = cuisine
         if dish:
             args["query"] = dish
         if not (
-            extra
+            suggestions
+            or extra
             or dish
             or cuisine
             or store
@@ -286,15 +358,24 @@ async def respond(text, state, events):
             and restaurants[old["restaurant_id"]]["cuisine"] != "Desserts"
         ):
             options = [pair for pair in options if pair[0]["cuisine"] != "Desserts"]
-        if not options and dish:
-            return (
-                "refuse",
-                f"I couldn’t find {dish} matching your profile and filters nearby. Would you like a different dish?",
+        alternative = not options
+        if alternative and not store and not swap and (dish or cuisine):
+            nearby = await call(
+                "search_restaurants",
+                **{k: v for k, v in args.items() if k not in ("query", "cuisine")},
             )
+            options = [
+                (r, d)
+                for r in nearby["restaurants"]
+                for d in r["dishes"]
+                if r["cuisine"] != "Desserts"
+            ]
+            if dish:
+                preferred = tuple(w for w in dish.split() if w in words)
         if not options:
             return (
                 "refuse",
-                "I couldn’t match that safely with your diet, allergens and delivery filters. Would you like a different dish?",
+                "No matching dish fits your filters nearby. Which other dish or budget should I try?",
             )
 
         def rank(pair):
@@ -307,6 +388,7 @@ async def respond(text, state, events):
                 and any(
                     w in old["name"].lower() and w in d["name"].lower() for w in words
                 ),
+                any(w in d["name"].lower() for w in preferred),
                 light,
                 r["cuisine"] != "Desserts" if "lunch" in s or "dinner" in s else True,
                 d["price"] * qty <= cart["budget"],
@@ -314,6 +396,41 @@ async def respond(text, state, events):
                 -d["eta_minutes"],
             )
 
+        if alternative or suggestions:
+            choices = []
+            seen = set()
+            for r, d in sorted(options, key=rank, reverse=True):
+                base = d["name"].split(" (")[0]
+                if base in seen:
+                    continue
+                seen.add(base)
+                choices.append((r, d))
+                if len(choices) == 3:
+                    break
+            state["offers"] = [
+                {
+                    "cart": cart,
+                    "args": {
+                        "dish_id": d["id"],
+                        "quantity": qty,
+                        "replace_dish_id": old["id"] if swap else None,
+                    },
+                }
+                for r, d in choices
+            ]
+            state["choice_count"] = len(choices)
+            msg = " · ".join(
+                f"{n}. {qty} × {d['name']} from {r['name']} ₹{qty * d['price']} ({d['eta_minutes']} min)"
+                for n, (r, d) in enumerate(choices, 1)
+            )
+            intro = (
+                "No exact match nearby with those filters. Alternatives"
+                if alternative
+                else theme
+            )
+            return (
+                "refuse" if alternative else "suggest"
+            ), f"{intro} — {msg}. Which number should I add?"
         _r, d = max(options, key=rank)
         await call(
             "add_to_cart",

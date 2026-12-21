@@ -13,7 +13,7 @@ URL = os.getenv("BASE_URL", "http://127.0.0.1:8000")
 
 @asynccontextmanager
 async def client():
-    async with httpx.AsyncClient(trust_env=False) as http:
+    async with httpx.AsyncClient(trust_env=False, timeout=90) as http:
         token = (
             await http.post(
                 URL + "/api/eval/token",

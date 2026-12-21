@@ -301,3 +301,57 @@ select {
     padding: 6px;
   }
 }
+#sharing {
+  margin: 12px 0;
+  font-size: 14px;
+}
+#invite,
+#link,
+#matches button {
+  width: 100%;
+  margin: 4px 0;
+}
+#lookup {
+  display: flex;
+  gap: 4px;
+}
+#term {
+  width: 100%;
+}
+#notice {
+  color: #9f351b;
+}
+#language {
+  display: inline;
+  width: auto;
+  font-size: 12px;
+  padding: 4px;
+  margin: 0;
+}
+#voiceState {
+  letter-spacing: 0;
+}
+.joining main {
+  display: block;
+  max-width: 620px;
+}
+.joining section,
+.joining #lines,
+.joining #actions,
+.joining #total,
+.joining aside h2 {
+  display: none;
+}
+.joining aside {
+  max-height: 100%;
+}
+#matches button {
+  text-align: left;
+}
+.credit {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: #726978;
+  margin: 14px 0;
+}
