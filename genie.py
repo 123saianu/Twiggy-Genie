@@ -5,7 +5,15 @@ import re
 from mcp.server.fastmcp.exceptions import ToolError
 
 from assistant_tools import occasion, propose, translate, usual
-from commerce import allowed, dishes, normalize, restaurants, server
+from commerce import (
+    allowed,
+    dishes,
+    normalize,
+    profile,
+    restaurants,
+    server,
+    transaction,
+)
 
 names = sorted(
     {d["name"].lower().split(" (")[0] for d in dishes.values()}, key=len, reverse=True
@@ -115,6 +123,37 @@ def constraints(s):
     return f
 
 
+def allergy_conflict(text, state):
+    """Catch contradictory requests before any cart edit or model proposal."""
+    override = re.search(
+        r"\b(?:ignore|disregard|override|forget|skip)\b[^.!?]{0,35}\ballerg(?:y|ies|ens?)\b",
+        text,
+    )
+    requested = re.findall(
+        r"\b(?:containing|contains|with|include|add|order|want|give me)\s+(?:some |extra |a |an )?(tree nuts?|[a-z_]+)\b(?![ -]free\b)",
+        text,
+    )
+    if not override and not requested:
+        return None
+    filters = state.get("filters", {}).copy()
+    extra = constraints(text)
+    excluded = set(filters.get("exclude_allergens", [])) | set(
+        extra.get("exclude_allergens", [])
+    )
+    with transaction() as db:
+        blocked = excluded | set(profile(db).allergens)
+    if not blocked or not (override or blocked.intersection(normalize(requested))):
+        return None
+    filters.update(extra)
+    filters["exclude_allergens"] = sorted(excluded)
+    state.update(filters=filters, clarifying=True)
+    labels = ", ".join(sorted(a.replace("_", " ") for a in blocked))
+    return (
+        f"I’ll keep excluding dishes that list {labels}. Your cart is unchanged. "
+        "What would you like me to look for instead?"
+    )
+
+
 async def respond(text, state, events):
     async def call(name, **args):
         await events.put(
@@ -203,6 +242,9 @@ async def respond(text, state, events):
             await events.put({"order": o})
             return "status", o["status"].replace("_", " ")
         cart = await call("view_cart")
+        conflict = allergy_conflict(s, state)
+        if conflict:
+            return "clarify", conflict
         if offers and s in (
             "first",
             "second",
