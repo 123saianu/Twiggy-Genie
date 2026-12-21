@@ -1,11 +1,13 @@
 """Gemini can propose one search. It never receives a checkout capability."""
 
+import asyncio
 import json
 import os
 import re
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Literal
 
 import httpx
@@ -142,7 +144,15 @@ def usual():
 weather_cache = {}
 
 
+weather_locks = {}
+
+
 async def conditions(city):
+    async with weather_locks.setdefault(city, asyncio.Lock()):
+        return await fetch_conditions(city)
+
+
+async def fetch_conditions(city):
     cache = weather_cache.get(city)
     if cache and cache[0] > time.monotonic():
         return cache[1]
@@ -163,7 +173,37 @@ async def conditions(city):
         weather_cache[city] = (time.monotonic() + 900, value)
         return value
     except (httpx.HTTPError, KeyError, ValueError, TypeError):
-        return None
+        pass
+    ttl = 900
+    try:
+        async with httpx.AsyncClient(timeout=4, trust_env=False) as client:
+            r = await client.get(
+                "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+                params={"lat": round(lat, 4), "lon": round(lng, 4)},
+                headers={
+                    "User-Agent": "TwiggyGenie/1.0 https://github.com/123saianu/Twiggy-Genie"
+                },
+            )
+        if "expires" in r.headers:
+            ttl = max(
+                ttl,
+                parsedate_to_datetime(r.headers["expires"]).timestamp() - time.time(),
+            )
+        r.raise_for_status()
+        times = r.json()["properties"]["timeseries"]
+        offset = lambda entry: abs(
+            datetime.fromisoformat(entry["time"]).timestamp() - time.time()
+        )
+        nearest = min(times, key=offset)
+        if offset(nearest) > 7200:
+            raise ValueError("Forecast too old")
+        data = nearest["data"]
+        wet = data["next_1_hours"]["details"]["precipitation_amount"] > 0
+        value = (float(data["instant"]["details"]["air_temperature"]), 61 if wet else 0)
+    except (httpx.HTTPError, KeyError, TypeError, ValueError):
+        value = None
+    weather_cache[city] = (time.monotonic() + ttl, value)
+    return value
 
 
 async def occasion(weather):

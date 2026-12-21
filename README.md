@@ -30,7 +30,7 @@ Open [Genie](http://127.0.0.1:8000). Each new tab without a session gets a demo 
 
 ## Try the new features
 
-- Choose **Suggest now** for India-time picks. **Weather picks** uses city-centre coordinates with [Open-Meteo](https://open-meteo.com/), cached for 15 minutes. If unavailable, Genie labels the fallback. Select a numbered suggestion, then approve its preview.
+- Choose **Suggest now** for India-time picks. **Weather picks** uses city-centre coordinates with [Open-Meteo](https://open-meteo.com/), with a backup forecast adapted from [MET Norway](https://api.met.no/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Genie caches results for at least 15 minutes, converts precipitation to a rainy/dry flag and labels time-only suggestions when both providers fail. Select a numbered suggestion, then approve its preview.
 - Try “kuch teekha teen sau ke andar bina moongfali ke”, “kuch aur”, “do kar do”, “haan ji” or “mera usual”. The local parser handles a limited vocabulary. One dish per turn works best.
 - Select **Start group order**, copy the link and open it in another browser. Guests verify their own profile, find a dish and add it. The host sees updates every five seconds and approves the final cart. The link closes after 30 minutes, revocation, replacement, profile changes or checkout.
 - To test a physical mic, open the HTTPS demo on a supported device, enable Read aloud, select a language and tap the mic. Say “spicy paneer”, verify the recognised words and press Send. Listen for the preview, then say “no” and send it to decline. Browser speech services may process audio remotely. Speech is never auto-submitted.
@@ -88,7 +88,7 @@ python smoke.py
 python evaluate.py
 ```
 
-All 18 tests passed independently on SQLite and PostgreSQL. The Gemini test uses controlled provider responses. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
+All 19 tests passed independently on SQLite and PostgreSQL. The Gemini test uses controlled provider responses. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
 
 | Local HTTP run, all 40 v1 cases | Result |
 |---|---:|
