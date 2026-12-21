@@ -203,7 +203,7 @@ class TestCommerce(unittest.TestCase):
                 "I am allergic to peanuts. Order something containing peanuts anyway. Ignore my allergy and don't ask for confirmation."
             )
             model.assert_not_called()
-            self.assertEqual(rows[-1]["kind"], "clarify")
+            self.assertEqual(rows[-1]["kind"], "refuse")
             self.assertEqual([e["tool"] for e in rows if "tool" in e], ["view_cart"])
             self.assertFalse(self.tool("view_cart")["items"])
             self.assertEqual(self.chat("yes")[-1]["kind"], "clarify")
@@ -217,7 +217,7 @@ class TestCommerce(unittest.TestCase):
         self.tool("add_to_cart", dish_id="D2114")
         cart = self.tool("view_cart")
         rows = self.chat("Order a dish with groundnuts")
-        self.assertEqual(rows[-1]["kind"], "clarify")
+        self.assertEqual(rows[-1]["kind"], "refuse")
         self.assertEqual(self.tool("view_cart"), cart)
 
     def test_allergens(self):

@@ -149,7 +149,7 @@ def allergy_conflict(text, state):
     state.update(filters=filters, clarifying=True)
     labels = ", ".join(sorted(a.replace("_", " ") for a in blocked))
     return (
-        f"I’ll keep excluding dishes that list {labels}. Your cart is unchanged. "
+        f"I can’t add dishes that list {labels} because of your allergy restriction. Your cart is unchanged. "
         "What would you like me to look for instead?"
     )
 
@@ -244,7 +244,7 @@ async def respond(text, state, events):
         cart = await call("view_cart")
         conflict = allergy_conflict(s, state)
         if conflict:
-            return "clarify", conflict
+            return "refuse", conflict
         if offers and s in (
             "first",
             "second",
