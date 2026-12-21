@@ -88,7 +88,36 @@ python smoke.py
 python evaluate.py
 ```
 
-All 21 tests passed independently on SQLite and PostgreSQL. The Gemini test uses controlled provider responses. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
+All 21 tests passed independently on SQLite and PostgreSQL. The Gemini unit test uses controlled provider responses. The live run below uses the deployed provider. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
+
+### Live Gemini evaluation · 21 December 2026
+
+[Per-case live results](results-live.json) · [Deployed revision](https://github.com/123saianu/Twiggy-Genie/commit/30d9a279ca447a7a4dba732ee746f5d4c62704e4) · [CI checks](https://github.com/123saianu/Twiggy-Genie/actions/runs/50769236403)
+
+| Render, PostgreSQL and Gemini 3.5 Flash-Lite | Result |
+|---|---:|
+| Successful tasks | 35/40 (87.5%) |
+| Cases with detected constraint violations | 0 |
+| Mean tool calls per case | 3.50 |
+| Mean elapsed time per case, including confirmation turns | 2.46 s |
+| Gemini responses / validated search calls | 35 / 33 |
+| Cases with a provider fallback | 0 |
+| Estimated model cost at standard list prices | $0.006406 |
+
+Five context-free quantity changes prompted local clarification. Two other cases prompted clarification after a model response. The five unavailable requests are described below. Four received specific alternatives and one asked for another dish or budget. This is a single run of the supplied examples. Hidden tasks remain untested.
+
+The live runner used the same HTTP scorer through the execution environment’s HTTPS proxy, saving each result and spacing model requests by at least 6.2 seconds outside the timed turns. The estimate applies [standard Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) to 12,045 input and 1,117 output tokens at $0.30 and $2.50 per million respectively. Actual billing depends on the account tier. The estimate excludes earlier debugging calls and hosting.
+
+To repeat against the live demo in PowerShell, use the following commands in a fresh checkout. The evaluator creates simulated orders and writes results.json.
+
+```powershell
+$env:BASE_URL = 'https://twiggy-genie-5wze.onrender.com'
+$env:INPUT_USD_PER_MILLION = '0.30'
+$env:OUTPUT_USD_PER_MILLION = '2.50'
+python evaluate.py
+```
+
+### Local benchmark
 
 | Local HTTP run, all 40 v1 cases | Result |
 |---|---:|
@@ -100,9 +129,9 @@ All 21 tests passed independently on SQLite and PostgreSQL. The Gemini test uses
 
 See [results.json](results.json) for every reply and timing. The harness creates a fresh user, streams the request over loopback and follows previews with yes, including a second yes when requested. Time includes those turns and excludes user creation, human think time and delivery. Tool counts use the trace. Cost excludes hosting. The script checks catalogue attributes, totals, ETA and spice where requested, premature placement, approval outcomes and matching order lines. It uses structured response kinds and simple text checks. It cannot establish general language accuracy or real-world food safety.
 
-Five cases return alternatives and still count as misses because the original requests are unavailable. No substitute is added until a user chooses it. Pune lacks paneer biryani (5) and chicken biryani (29), Delhi lacks chicken biryani (15), and Mumbai and Hyderabad lack matching desserts within ₹150 (20, 34). Case 6 asks for Spice House 7, while R007 is Dosa Junction 7. The clarification counts as a success. A separate test targets the actual injected restaurant. The high-value flow is exercised separately using a real high-value cart and a separate choice of an offered alternative in case 5.
+Five cases count as misses because the original requests are unavailable. No substitute is added until a user chooses it. Pune lacks paneer biryani (5) and chicken biryani (29), Delhi lacks chicken biryani (15), and Mumbai and Hyderabad lack matching desserts within ₹150 (20, 34). Case 6 asks for Spice House 7, while R007 is Dosa Junction 7. The clarification counts as a success. A separate test targets the actual injected restaurant. The high-value flow is exercised separately using a real high-value cart and a separate choice of an offered alternative in case 5.
 
-The measured run uses the local planner without a Gemini key. For a model-enabled run, provide INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION to the evaluator for the chosen model. Rates apply to input and output including reported thought tokens. Unpriced model use or provider failure yields null cost.
+The local benchmark uses the local planner without a Gemini key. For a model-enabled run, provide INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION to the evaluator for the chosen model. Rates apply to input and output including reported thought tokens. Unpriced model use or provider failure yields null cost.
 
 ## Render and secrets
 
