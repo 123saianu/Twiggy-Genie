@@ -169,6 +169,7 @@ async def respond(text, state, events):
     s = re.sub(r"(\d+)\s*(?:rupaye|rupees)?\s*ke andar", r"under \1", s)
     s = re.sub(r"(\w+) nahi chahiye", r"without \1", s)
     offers = state.pop("offers", [])
+    last_request = state.pop("last_request", None)
     pending = state.pop("pending", None)
     try:
         if s in ("yes", "yes please", "haan", "ha", "confirm"):
@@ -225,6 +226,15 @@ async def respond(text, state, events):
             return await preview()
 
         items = cart["items"]
+        # A repeated transcript must never silently add another portion.
+        if items and last_request == (s, items):
+            state["last_request"] = last_request
+            kind, message = await preview()
+            return (
+                kind,
+                "Already in your cart. I kept the quantity unchanged. " + message,
+            )
+        original_request = s
         if s in ("preview", "checkout", "view cart", "show cart", "place order"):
             return (
                 await preview() if items else ("clarify", "What would you like to add?")
@@ -414,6 +424,17 @@ async def respond(text, state, events):
             if dish:
                 preferred = tuple(w for w in dish.split() if w in words)
         if not options:
+            if items and not swap and "max_price" in f:
+                remaining = f["max_price"] - cart["total"]
+                if remaining >= 0:
+                    state["keep"] = True
+                    return (
+                        "clarify",
+                        (
+                            f"Your cart is ₹{cart['total']}, leaving ₹{remaining} of ₹{f['max_price']}. "
+                            "No extra dish fits your filters. Would you like to review your current cart?"
+                        ),
+                    )
             return (
                 "refuse",
                 "No matching dish fits your filters nearby. Which other dish or budget should I try?",
@@ -473,13 +494,15 @@ async def respond(text, state, events):
                 "refuse" if alternative else "suggest"
             ), f"{intro} — {msg}. Which number should I add?"
         _r, d = max(options, key=rank)
-        await call(
+        updated = await call(
             "add_to_cart",
             dish_id=d["id"],
             quantity=qty,
             replace_dish_id=old["id"] if swap else None,
         )
         state["clarifying"] = False
+        if not swap:
+            state["last_request"] = (original_request, updated["items"])
         return await preview()
     except ToolError as e:
         return "refuse", str(e).split(": ", 1)[-1]

@@ -434,6 +434,29 @@ class TestCommerce(unittest.TestCase):
                 ["peanut"],
             )
 
+    def test_voice_retry_preserves_cart_and_explains_balance(self):
+        from unittest.mock import patch
+
+        speech = "Order something spicy under 300 rupees that arrives in 30 minutes no peanuts I am vegetarian"
+        with patch("genie.propose", return_value={}):
+            self.assertEqual(self.chat(speech)[-1]["kind"], "preview")
+            cart = self.tool("view_cart")
+            for _ in range(2):
+                retry = self.chat(speech)
+                self.assertEqual(retry[-1]["kind"], "preview")
+                self.assertEqual(
+                    [e["tool"] for e in retry if "tool" in e],
+                    ["view_cart", "preview_order"],
+                )
+            changed = self.chat(speech.replace("vegetarian", "with starrion"))
+            self.assertEqual(changed[-1]["kind"], "clarify")
+            self.assertIn(
+                f"₹{300 - cart['total']} of ₹300",
+                "".join(e.get("delta", "") for e in changed),
+            )
+            self.assertEqual(self.chat("yes")[-1]["kind"], "preview")
+            self.assertEqual(self.tool("view_cart"), cart)
+
     def test_spoken_eta_keeps_unknown_allergies_blocked(self):
         from unittest.mock import patch
 

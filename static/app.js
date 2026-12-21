@@ -157,6 +157,7 @@ async function send(s) {
   busy = true;
   $("send").disabled = true;
   $("message").value = "";
+  $("voiceState").textContent = "";
   $("intro").className = "compact";
   messages.querySelectorAll("button").forEach((x) => (x.disabled = true));
   el(messages, "div", s, "bubble user");
