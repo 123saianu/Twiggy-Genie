@@ -46,6 +46,9 @@ function render(c) {
   $("total").textContent = c.total
     ? "Total  ·  ₹" + c.total + "   /   " + c.eta_minutes + " min"
     : "";
+  $("jumpCart").textContent = c.items.length
+    ? "View cart  ·  " + $("count").textContent + "  ·  ₹" + c.total + "  ↓"
+    : "View cart & group orders  ↓";
   $("actions").hidden = !c.items.length;
   if (!c.items.length) {
     const empty = el($("lines"), "div", "", "empty");
@@ -162,33 +165,67 @@ async function send(s) {
   messages.querySelectorAll("button").forEach((x) => (x.disabled = true));
   el(messages, "div", s, "bubble user");
   scrollEnd();
-  let reply;
+  let reply, trace, summary, options, heading;
+  let spoken = "";
+  let calls = 0;
+  const showTrace = (label, detail) => {
+    if (!trace) {
+      trace = el(messages, "details", "", "tools");
+      summary = el(trace, "summary", "");
+      trace.ontoggle = () => {
+        if (trace.open) trace.scrollIntoView({ block: "nearest" });
+      };
+    }
+    summary.textContent = "Tool activity (" + ++calls + ")";
+    const row = el(trace, "div", "", "trace");
+    el(row, "b", label);
+    if (detail) el(row, "div", detail);
+  };
   try {
     await stream(await api("chat", { text: s }), (e) => {
       if (e.tool)
-        el(
-          messages,
-          "div",
-          "↳ " + e.tool + " " + JSON.stringify(e.args),
-          "trace",
+        showTrace(
+          e.tool,
+          Object.keys(e.args || {}).length ? JSON.stringify(e.args) : "",
         );
       if (e.model || e.fallback)
-        el(
-          messages,
-          "div",
-          e.fallback || "Search assistance · " + e.model,
-          "trace",
-        );
-      if (e.choices)
-        for (let i = 1; i <= e.choices; i++)
-          el(messages, "button", "Choose " + i).onclick = () => send(String(i));
+        showTrace(e.fallback || "Search assistance", e.model);
+      if (e.options) {
+        options = e.options;
+        heading = e.heading;
+      }
+      if (e.choices) {
+        const list = el(messages, "div", "", "options");
+        for (let i = 1; i <= e.choices; i++) {
+          const item = options?.[i - 1];
+          const button = el(list, "button", "");
+          if (item) {
+            el(button, "b", i + ". " + item.quantity + " × " + item.name);
+            el(button, "strong", "₹" + item.total);
+            el(
+              button,
+              "span",
+              item.restaurant + " · " + item.eta_minutes + " min",
+            );
+            el(
+              button,
+              "span",
+              "Listed allergens · " + (item.allergens.join(", ") || "None"),
+            );
+          } else button.textContent = "Choose " + i;
+          button.onclick = () => send(String(i));
+        }
+      }
       if (e.kind === "placed") resetHost();
       if (e.cart) render(e.cart);
       if (e.order)
         watch(e.order).catch((err) => el(messages, "div", err.message));
       if (e.delta) {
         reply ??= el(messages, "div", "", "bubble");
-        reply.textContent += e.delta;
+        spoken += e.delta;
+        reply.textContent = heading
+          ? heading + ". Choose a dish below."
+          : spoken;
       }
       if (["preview", "reconfirm"].includes(e.kind))
         for (const v of ["Yes", "No"])
@@ -197,7 +234,7 @@ async function send(s) {
       scrollEnd();
     });
     if (speak && reply) {
-      const utterance = new SpeechSynthesisUtterance(reply.textContent);
+      const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = $("language").value;
       speechSynthesis.speak(utterance);
     }
@@ -217,7 +254,21 @@ $("chat").onsubmit = (e) => {
 document
   .querySelectorAll(".suggestions button")
   .forEach((b) => (b.onclick = () => send(b.textContent)));
-$("preview").onclick = () => send("Preview");
+$("jumpCart").onclick = () => {
+  $("cart").focus({ preventScroll: true });
+  $("cart").scrollIntoView({ block: "start" });
+};
+function backToChat() {
+  if (matchMedia("(max-width: 760px)").matches) {
+    $("conversation").scrollIntoView({ block: "start" });
+    $("message").focus({ preventScroll: true });
+  }
+}
+$("backChat").onclick = backToChat;
+$("preview").onclick = () => {
+  backToChat();
+  send("Preview");
+};
 $("clear").onclick = () => send("Clear cart");
 $("sound").hidden = !window.speechSynthesis;
 $("sound").onclick = () => {

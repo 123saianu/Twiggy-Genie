@@ -254,6 +254,57 @@ class TestCommerce(unittest.TestCase):
         self.assertEqual(self.chat("yes")[-1]["kind"], "reconfirm")
         self.tool("track_order", True)
 
+    def test_unavailable_requests(self):
+        cases = json.loads(Path("data/intents.json").read_text())
+        for case in cases:
+            if case["id"] not in (5, 15, 20, 29, 34):
+                continue
+            with self.subTest(case=case["id"]):
+                self.user(case["profile"])
+                events = self.chat(case["text"])
+                self.assertEqual(events[-1]["kind"], "refuse")
+                self.assertFalse(self.tool("view_cart")["items"])
+                options = next((e["options"] for e in events if "options" in e), [])
+                if "dessert" in case["text"]:
+                    self.assertFalse(options)
+                    self.assertIn("₹150", "".join(e.get("delta", "") for e in events))
+                else:
+                    self.assertGreater(len(options), 1)
+                    for option in options:
+                        self.assertIn(
+                            "paneer" if case["id"] == 5 else "chicken",
+                            option["name"].lower(),
+                        )
+                    self.assertEqual(self.chat("add it")[-1]["kind"], "clarify")
+                    self.assertFalse(self.tool("view_cart")["items"])
+                    self.assertEqual(self.chat("2")[-1]["kind"], "preview")
+                    item = self.tool("view_cart")["items"][0]
+                    self.assertEqual(item["id"], options[1]["dish_id"])
+                    self.assertEqual(item["quantity"], 10 if case["id"] == 5 else 2)
+
+    def test_alternative_caps_and_allergens(self):
+        self.user({**self.p, "city": "Delhi", "diet": "nonveg"})
+        rows = self.chat(
+            "chicken biryani for two under 500 in 30 minutes without dairy"
+        )
+        options = next(e["options"] for e in rows if "options" in e)
+        self.assertTrue(options)
+        for o in options:
+            self.assertLessEqual(o["total"], 500)
+            self.assertLessEqual(o["eta_minutes"], 30)
+            self.assertEqual(o["quantity"], 2)
+            self.assertFalse({"peanut", "dairy"}.intersection(o["allergens"]))
+        self.assertEqual(self.chat("yes")[-1]["kind"], "clarify")
+        self.assertFalse(self.tool("view_cart")["items"])
+
+    def test_offer_stale_cart(self):
+        self.user({**self.p, "city": "Pune"})
+        rows = self.chat("order 10 paneer biryanis for the office")
+        options = next(e["options"] for e in rows if "options" in e)
+        cart = self.tool("add_to_cart", dish_id=options[0]["dish_id"])
+        self.assertEqual(self.chat("2")[-1]["kind"], "clarify")
+        self.assertEqual(self.tool("view_cart"), cart)
+
     def test_hinglish(self):
         r = self.chat("kuch teekha teen sau ke andar bina moongfali ke")
         self.assertEqual(r[-1]["kind"], "preview")

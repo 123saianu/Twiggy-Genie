@@ -190,7 +190,7 @@ async def respond(text, state, events):
             f"{i['quantity']} × {i['name']} from {i['restaurant']}" for i in c["items"]
         )
         warning = (
-            " Above your budget or ₹2,000. I’ll ask twice."
+            f" This exceeds ₹{min(c['budget'], 2000)}. I’ll ask twice."
             if c["requires_second_confirmation"]
             else ""
         )
@@ -256,6 +256,9 @@ async def respond(text, state, events):
             "pehla",
             "dusra",
         ):
+            if s == "add it" and len(offers) > 1:
+                state["offers"] = offers
+                return "clarify", "Which option number should I add?"
             idx = {"second": 1, "third": 2, "2": 1, "3": 2, "dusra": 1}.get(s, 0)
             if idx >= len(offers):
                 state["offers"] = offers
@@ -452,6 +455,18 @@ async def respond(text, state, events):
         ):
             options = [pair for pair in options if pair[0]["cuisine"] != "Desserts"]
         alternative = not options
+        requested = dish or cuisine or "dish"
+        reason = f"No {requested} matches your filters nearby."
+        if alternative and (dish or cuisine):
+            with transaction() as db:
+                saved = profile(db)
+            reason = f"No {requested} matches your filters in {saved.city}."
+            if cuisine == "desserts":
+                limit = f" within ₹{f['max_price']}" if "max_price" in f else ""
+                return (
+                    "refuse",
+                    f"No dessert matches your filters{limit} in {saved.city}. Which other dish should I look for with the same restrictions?",
+                )
         if alternative and not store and not swap and (dish or cuisine):
             nearby = await call(
                 "search_restaurants",
@@ -465,6 +480,18 @@ async def respond(text, state, events):
             ]
             if dish:
                 preferred = tuple(w for w in dish.split() if w in words)
+                # Preserve the requested ingredient before considering other dishes.
+                related = [
+                    pair
+                    for pair in options
+                    if any(w in pair[1]["name"].lower().split() for w in preferred)
+                ]
+                if related:
+                    options = related
+                elif preferred:
+                    options = []
+                if "chicken" in preferred and saved.diet != "nonveg":
+                    reason = f"Chicken conflicts with your {saved.diet} profile."
         if not options:
             if items and not swap and "max_price" in f:
                 remaining = f["max_price"] - cart["total"]
@@ -479,7 +506,7 @@ async def respond(text, state, events):
                     )
             return (
                 "refuse",
-                "No matching dish fits your filters nearby. Which other dish or budget should I try?",
+                f"{reason} Which other dish or budget should I try?",
             )
 
         def rank(pair):
@@ -492,10 +519,13 @@ async def respond(text, state, events):
                 and any(
                     w in old["name"].lower() and w in d["name"].lower() for w in words
                 ),
+                alternative and "biryani" in requested and "rice" in d["name"].lower(),
                 any(w in d["name"].lower() for w in preferred),
                 light,
                 r["cuisine"] != "Desserts" if "lunch" in s or "dinner" in s else True,
-                d["price"] * qty <= cart["budget"],
+                cart["total"] + d["price"] * qty - (old["price"] * qty if swap else 0)
+                <= cart["budget"],
+                -d["price"] if alternative else 0,
                 d["rating"] + r["rating"],
                 -d["eta_minutes"],
             )
@@ -523,14 +553,28 @@ async def respond(text, state, events):
                 for r, d in choices
             ]
             state["choice_count"] = len(choices)
+            intro = f"{reason} Alternatives for {qty}" if alternative else theme
+            await events.put(
+                {
+                    "heading": intro,
+                    "options": [
+                        {
+                            "dish_id": d["id"],
+                            "name": d["name"],
+                            "restaurant": r["name"],
+                            "quantity": qty,
+                            "total": qty * d["price"],
+                            "eta_minutes": d["eta_minutes"],
+                            "allergens": d["allergens"],
+                        }
+                        for r, d in choices
+                    ],
+                    "alternative": alternative,
+                }
+            )
             msg = " · ".join(
                 f"{n}. {qty} × {d['name']} from {r['name']} ₹{qty * d['price']} ({d['eta_minutes']} min)"
                 for n, (r, d) in enumerate(choices, 1)
-            )
-            intro = (
-                "No exact match nearby with those filters. Alternatives"
-                if alternative
-                else theme
             )
             return (
                 "refuse" if alternative else "suggest"

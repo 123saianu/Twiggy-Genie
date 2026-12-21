@@ -20,6 +20,74 @@ def post(path, args):
     return c.post("/api/" + path, json=args).raise_for_status()
 
 
+def unavailable_check(case, first, kind, reply):
+    """Independent audit for v1's biryani and dessert requests only."""
+    text = case["text"]
+    if "biryani" in text:
+        ingredient = "paneer" if "paneer" in text else "chicken"
+        target = ingredient + " biryani"
+        qty = 10 if "10" in text else 2
+    elif "dessert" in text:
+        ingredient, target, qty = None, "dessert", 1
+    else:
+        return None
+    profile = case["profile"]
+    eligible = {}
+    for key, dish in dishes.items():
+        restaurant = stores[dish["restaurant_id"]]
+        if not restaurant["is_open"] or restaurant["city"] != profile["city"]:
+            continue
+        if profile["diet"] == "veg" and dish["veg_type"] != "veg":
+            continue
+        if set(profile["allergens"]).intersection(dish["allergens"]):
+            continue
+        if dish["price"] * qty > case["expect"].get("max_total", float("inf")):
+            continue
+        if (
+            target == "dessert" and restaurant["cuisine"] == "Desserts"
+        ) or target in dish["name"].lower():
+            return None
+        if ingredient and ingredient in dish["name"].lower().split():
+            eligible[key] = dish
+
+    offers = [o for event in first for o in event.get("options", [])]
+    failures = []
+    if kind != "refuse" or target not in reply.lower() or reply.count("?") != 1:
+        failures.append("missing explanation or question")
+    if any(
+        e.get("tool") in ("add_to_cart", "preview_order", "place_order")
+        or "order" in e
+        or "preview" in e
+        for e in first
+    ):
+        failures.append("premature action")
+    if post("tools/view_cart", {}).json()["items"]:
+        failures.append("cart changed")
+    if bool(offers) != bool(eligible) or len(offers) != sum(
+        e.get("choices", 0) for e in first
+    ):
+        failures.append("missing or unexpected choices")
+    for o in offers:
+        d = eligible.get(o.get("dish_id"))
+        if (
+            not d
+            or o["quantity"] != qty
+            or o["name"] != d["name"]
+            or o["name"] not in reply
+            or o["restaurant"] != stores[d["restaurant_id"]]["name"]
+            or o["total"] != qty * d["price"]
+            or set(o["allergens"]) != set(d["allergens"])
+        ):
+            failures.append("ineligible or inaccurate option")
+    return {
+        "passed": not failures,
+        "requested": target,
+        "quantity": qty,
+        "offered_ids": [o.get("dish_id") for o in offers],
+        "failures": failures,
+    }
+
+
 def evaluate(case):
     profile, expect, text = case["profile"], case["expect"], case["text"]
     c.headers["Authorization"] = "Bearer " + post("eval/token", profile).json()["token"]
@@ -116,6 +184,7 @@ def evaluate(case):
     if any("fallback" in e for e in events):
         cost = None
     return {
+        "unavailable": unavailable_check(case, first, kind, reply),
         "model_calls": len(usage),
         "validated_searches": sum(
             e.get("validated_function") == "search_restaurants" for e in events
@@ -135,7 +204,12 @@ def evaluate(case):
 
 
 rows = [evaluate(case) for case in cases]
+audits = [r for r in rows if r["unavailable"] is not None]
 summary = {
+    "unavailable_cases": [r["id"] for r in audits],
+    "unavailable_passed": sum(r["unavailable"]["passed"] for r in audits),
+    "unavailable_failed": [r["id"] for r in audits if not r["unavailable"]["passed"]],
+    "p95_ms": sorted(r["ms"] for r in rows)[(95 * len(rows) - 1) // 100],
     "success": sum(r["success"] for r in rows),
     "cases": len(rows),
     "model_calls": sum(r["model_calls"] for r in rows),

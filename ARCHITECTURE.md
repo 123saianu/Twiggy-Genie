@@ -70,6 +70,12 @@ An unclear meal, an unknown named restaurant, or an edit without one identifiabl
 
 The planner supports a limited English and Hinglish vocabulary. It can misinterpret complex negation, several dishes in one sentence and unfamiliar names. Add one dish per turn. Save dietary restrictions in the profile so every client enforces them. The usual-order shortcut counts dish and quantity pairs from up to 20 non-cancelled orders, resolves ties by recency and rechecks current eligibility. Alternatives are stored with the cart snapshot. A number selects one only if the cart is unchanged.
 
+## Alternative selection
+
+If an exact dish is missing, the planner may repeat the search without the dish name and cuisine. Price, diet, allergens, spice and delivery limits still apply. For biryani requests it prioritizes the requested ingredient, then ranks candidates by rice match, affordability, price, rating and ETA. It groups size variants and offers up to three choices. A missing dessert prompts a question before any change of category.
+
+The chat stream carries structured option details alongside the spoken reply. The browser sends a choice number. The server resolves that number against its own stored options and checks that the cart still matches. An ambiguous “add it” with several options asks for a number. Choosing an option creates a new preview and still requires approval.
+
 ## Failure found during evaluation
 
 An early parser treated “chicken biryani for two” as a generic chicken request. It selected a chicken roll in Mumbai. Preserving the compound dish name fixed the substitution. The scorer now checks both the dish phrase and quantity, so a plausible but incorrect meal fails. In Delhi and Pune this leads to a refusal because no matching restaurant exists. Another browser test caught a swap from paneer to dessert. Milder swaps now prefer the original ingredient and exclude dessert restaurants for savoury meals.

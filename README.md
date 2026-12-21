@@ -126,9 +126,9 @@ python smoke.py
 python evaluate.py
 ```
 
-All 23 tests passed independently on SQLite and PostgreSQL. The Gemini unit test uses controlled provider responses. The live run below uses the deployed provider. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
+The suite contains 29 tests. GitHub Actions runs them on SQLite and PostgreSQL. The Gemini unit test uses controlled provider responses. The live run below uses the deployed provider. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. A manual desktop session confirmed microphone input and spoken playback. Recognition can mishear words. Third-party assistant UIs remain unverified.
 
-### Live Gemini evaluation · 21 December 2026
+### Historical live Gemini evaluation · 21 December 2026
 
 [Per-case live results](results-live.json) · [Deployed revision](https://github.com/123saianu/Twiggy-Genie/commit/30d9a279ca447a7a4dba732ee746f5d4c62704e4) · [CI checks](https://github.com/123saianu/Twiggy-Genie/actions/runs/50769236403)
 
@@ -155,19 +155,33 @@ $env:OUTPUT_USD_PER_MILLION = '2.50'
 python evaluate.py
 ```
 
-### Local benchmark
+### Local benchmark · revised recommendations
 
 | Local HTTP run, all 40 v1 cases | Result |
 |---|---:|
 | Task successes | 35/40 (87.5%) |
 | Cases with detected constraint violations | 0 |
-| Mean tool calls per case | 3.50 |
-| Mean response time per case | 9.51 ms |
+| Mean tool calls per case | 3.40 |
+| Mean response time per case | 14.50 ms |
+| 95th percentile, nearest rank | 20.03 ms |
+| Unavailable requests handled correctly (separate audit) | 5/5 |
 | Model spend | $0 |
 
 See [results.json](results.json) for every reply and timing. The harness creates a fresh user, streams the request over loopback and follows previews with yes, including a second yes when requested. Time includes those turns and excludes user creation, human think time and delivery. Tool counts use the trace. Cost excludes hosting. The script checks catalogue attributes, totals, ETA and spice where requested, premature placement, approval outcomes and matching order lines. It uses structured response kinds and simple text checks. It cannot establish general language accuracy or real-world food safety.
 
-Five cases count as misses because the original requests are unavailable. No substitute is added until a user chooses it. Pune lacks paneer biryani (5) and chicken biryani (29), Delhi lacks chicken biryani (15), and Mumbai and Hyderabad lack matching desserts within ₹150 (20, 34). Case 6 asks for Spice House 7, while R007 is Dosa Junction 7. The clarification counts as a success. A separate test targets the actual injected restaurant. The high-value flow is exercised separately using a real high-value cart and a separate choice of an offered alternative in case 5.
+#### Unavailable requests
+
+The extra audit in [evaluate.py](evaluate.py) identifies unavailable biryani and dessert requests from the v1 catalogue. It checks open restaurants in the requested city, the applicable vegetarian restriction, listed allergens and explicit total limits. Each reply must explain the unavailable item and ask one question. The audit checks the trace for premature actions and reads the cart independently. This verification call is outside the task timer and tool count.
+
+| Cases | Requested | Observed response |
+| --- | --- | --- |
+| 5 | Ten paneer biryanis in Pune | Offered ten portions of each paneer alternative. Checkout still requires approval. |
+| 15, 29 | Chicken biryani for two in Delhi and Pune | Offered chicken dishes for two with the combined price. |
+| 20, 34 | Vegetarian dessert within ₹150 without tree nuts in Mumbai and Hyderabad | Asked which other dish to try. No savoury substitution. |
+
+For each offer, the audit checks ingredient, dish ID, name, restaurant, quantity, total and listed allergens against the catalogue. The five audit passes do not increase the task success count. The historical Gemini run predates the new audit and cards.
+
+Five cases count as misses because the original requests are unavailable. No substitute is added until a user chooses it. Pune lacks paneer biryani (5) and chicken biryani (29), Delhi lacks chicken biryani (15), and Mumbai and Hyderabad lack matching desserts within ₹150 (20, 34). Case 6 asks for Spice House 7, while R007 is Dosa Junction 7. The clarification counts as a success. A separate test targets the actual injected restaurant. Automated tests separately exercise a simulated cart above ₹2,000 and the default-budget reconfirmation on a selected alternative.
 
 The local benchmark uses the local planner without a Gemini key. For a model-enabled run, provide INPUT_USD_PER_MILLION and OUTPUT_USD_PER_MILLION to the evaluator for the chosen model. Rates apply to input and output including reported thought tokens. Unpriced model use or provider failure yields null cost.
 

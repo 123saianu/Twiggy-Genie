@@ -12,7 +12,10 @@
     ><button id="auth">Sign in</button>
   </header>
   <main>
-    <section>
+    <section id="conversation" aria-label="Genie chat">
+      <button id="jumpCart" type="button" aria-controls="cart">
+        View cart
+      </button>
       <div id="feed" aria-live="polite">
         <div id="intro">
           <small>✦ &nbsp; YOUR FOOD ASSISTANT</small>
@@ -39,14 +42,15 @@
         ><button id="send" aria-label="Send">↑</button>
       </form>
       <footer>
-        Simulated orders · Search text may be sent to Gemini
+        <span>Simulated orders · Search text may be sent to Gemini</span>
         <select id="language" aria-label="Voice language">
           <option value="en-IN">India · English</option>
           <option value="hi-IN">हिन्दी</option></select
         ><button id="sound">Read aloud · Off</button>
       </footer>
     </section>
-    <aside>
+    <aside id="cart" tabindex="-1" aria-label="Your cart">
+      <button id="backChat" type="button">↑ Back to chat</button>
       <h2>Your cart <span id="count">0</span></h2>
       <div id="prefs"></div>
       <div id="sharing">
@@ -87,7 +91,7 @@
         <button id="preview">Review order</button
         ><button id="clear">Clear cart</button>
       </div>
-      <div id="track"></div>
+      <div id="track" role="status"></div>
       <a
         class="credit"
         href="https://open-meteo.com/"

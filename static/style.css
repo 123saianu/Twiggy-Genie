@@ -355,3 +355,177 @@ select {
   color: #726978;
   margin: 14px 0;
 }
+
+/* Keep the conversation readable while preserving the full tool arguments. */
+main {
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  min-height: 480px;
+}
+#feed {
+  padding: 0 6px 6px 0;
+  scrollbar-width: thin;
+}
+#chat:focus-within {
+  border-color: #ac3a1e;
+}
+:focus-visible {
+  outline: 3px solid #8547a4;
+  outline-offset: 2px;
+}
+#chat input:focus-visible {
+  outline: none;
+}
+#mic,
+#send,
+#messages button,
+#actions button {
+  min-height: 44px;
+  min-width: 44px;
+}
+#send,
+#preview,
+#save,
+.yes {
+  background: #c83d15;
+}
+#messages > button {
+  margin: 0 8px 8px 0;
+}
+.tools {
+  font-size: 13px;
+  color: #62536a;
+  margin: 10px 0;
+}
+.tools summary {
+  width: fit-content;
+  padding: 6px 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.tools .trace {
+  padding: 6px 12px;
+  border-left: 2px solid #e8d7c8;
+  background: #fcfaf6;
+  color: #55475b;
+}
+.options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.options button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  gap: 2px 10px;
+  background: #fffbf5;
+  overflow-wrap: anywhere;
+}
+.options strong {
+  font-size: 15px;
+  letter-spacing: 0;
+  color: #9f351b;
+}
+.options span {
+  grid-column: 1 / -1;
+  color: #645967;
+  font-size: 13px;
+  font-weight: 400;
+}
+#jumpCart,
+#backChat {
+  display: none;
+}
+#lines p {
+  margin: 6px 0;
+}
+#lines,
+#notice {
+  overflow-wrap: anywhere;
+}
+#prefs,
+#lines > div,
+#total {
+  padding-block: 12px;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+}
+@media (max-width: 1000px) {
+  section,
+  aside {
+    padding: 16px;
+  }
+  main {
+    gap: 12px;
+  }
+  footer span {
+    width: 100%;
+    margin-top: 6px;
+  }
+  #intro {
+    padding: 4% 2%;
+  }
+}
+@media (max-width: 760px) {
+  section {
+    height: calc(100dvh - 80px);
+    min-height: 440px;
+    padding: 12px;
+  }
+  #jumpCart,
+  #backChat {
+    display: block;
+    width: 100%;
+    background: #fff4e6;
+    border-color: #f4dfcb;
+    color: #953217;
+    margin-bottom: 10px;
+    min-height: 44px;
+  }
+  .joining #backChat {
+    display: none;
+  }
+  #chat {
+    padding: 5px;
+    margin-top: 6px;
+    gap: 3px;
+  }
+  #mic,
+  #send {
+    padding: 4px 9px;
+  }
+  .bubble {
+    max-width: 97%;
+    font-size: 15px;
+    padding: 12px;
+  }
+  #feed {
+    padding-right: 2px;
+  }
+  #sound,
+  #language {
+    min-height: 40px;
+    padding: 5px;
+  }
+  footer {
+    font-size: 11px;
+  }
+  header button {
+    min-height: 42px;
+  }
+  header strong {
+    white-space: nowrap;
+    font-size: 21px;
+  }
+  #intro small {
+    font-size: 11px;
+  }
+  .suggestions button {
+    min-height: 42px;
+  }
+}
