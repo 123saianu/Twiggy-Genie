@@ -55,14 +55,14 @@ async def propose(text, cart, events):
         entry.pop("title", None)
     declaration = {
         "name": "search_restaurants",
-        "description": "Find local dishes. Query is a dish name in English. Use max_price for whole order rupees including all portions.",
+        "description": "Find local dishes. Use query only for a named dish in English, never for generic meal descriptions, dietary filters, spice or cuisines. Omit query when no dish is named. Use max_price for whole order rupees including all portions.",
         "parametersJsonSchema": schema,
     }
     payload = {
         "systemInstruction": {
             "parts": [
                 {
-                    "text": "Interpret English or Hinglish food requests. Call search_restaurants only for a clear search or food order. Keep all exclusions. Never infer permission to pay, change or cancel an order. Respond without a call if unclear."
+                    "text": "Interpret English or Hinglish food requests. Call search_restaurants only for a clear search or food order. Keep all exclusions. Map dessert to cuisine Desserts. Do not guess a cuisine for a diet or a specific dish. Never infer permission to pay, change or cancel an order. Respond without a call if unclear."
                 }
             ]
         },

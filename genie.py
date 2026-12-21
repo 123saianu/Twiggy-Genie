@@ -35,6 +35,38 @@ words = [
 ]
 
 
+def catalog_terms(plan, explicit_cuisine):
+    """Keep descriptive modifiers out of literal dish and cuisine matching."""
+    query = plan.get("query", "").strip().lower()
+    cuisine = plan.get("cuisine", "").strip().lower()
+    if query in cuisines and query != "biryani":
+        cuisine = query
+        query = ""
+    if cuisine in ("dessert", "sweet", "sweets"):
+        cuisine = "desserts"
+    if cuisine not in cuisines:
+        cuisine = ""
+    if not query:
+        return None, cuisine or None
+    if any(query in name for name in names):
+        return query, cuisine or None
+    for category in cuisines:
+        if category in query and category != "biryani":
+            cuisine = cuisine or category
+            query = query.replace(category, " ")
+    # Restrict removal to known preference/category words. Keep unknown dish
+    # names so that a missing dish cannot silently become a different meal.
+    if explicit_cuisine == "desserts" or cuisine == "desserts":
+        query = re.sub(r"\b(desserts?|sweets?)\b", " ", query)
+    query = re.sub(
+        r"\b(a|an|some|any|something|nice|tasty|delicious|healthy|indian|spicy|mild|light|jain|veg|vegetarian|eggetarian|food|foods|dish|dishes|meal|meals|lunch|dinner|breakfast|options?|cuisine|snacks?|recommendations?)\b",
+        " ",
+        query,
+    )
+    query = re.sub(r"\b(?:gluten|dairy|peanut|soy|nut|egg)[ -]free\b", " ", query)
+    return " ".join(query.split()) or None, cuisine or None
+
+
 def number(pattern, s):
     m = re.search(pattern, s)
     return int(m[1]) if m else None
@@ -309,9 +341,10 @@ async def respond(text, state, events):
             (c for c in cuisines if c in s or (c == "desserts" and "dessert" in s)),
             None,
         )
+        proposed_dish, proposed_cuisine = catalog_terms(planned, cuisine)
         dish = (
             dish
-            or planned.get("query")
+            or proposed_dish
             or next((w for w in words if re.search(r"\b" + w + r"\b", clean)), None)
         )
         if re.search(r"\b(pizza|burger|pasta|sushi|taco|momos?)\b", clean):
@@ -319,7 +352,7 @@ async def respond(text, state, events):
                 "refuse",
                 "That isn’t on the local menu. Would you like a different dish?",
             )
-        cuisine = cuisine or planned.get("cuisine")
+        cuisine = cuisine or proposed_cuisine
         suggestions = bool(
             re.search(
                 r"\b(suggest|suggestions|recommendations|weather|options|show me|recommend)\b",

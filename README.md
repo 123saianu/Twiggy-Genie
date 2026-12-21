@@ -88,7 +88,7 @@ python smoke.py
 python evaluate.py
 ```
 
-All 19 tests passed independently on SQLite and PostgreSQL. The Gemini test uses controlled provider responses. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
+All 20 tests passed independently on SQLite and PostgreSQL. The Gemini test uses controlled provider responses. Browser tests used simulated speech and exercised a host and guest in separate browser contexts. The remote SDK test passed for all eight tools with two users, including replay, stale cart, high-value checkout and ownership checks. Browser checks covered the paneer swap, approval, order status and profile editing at desktop and phone widths. Voice hardware and third-party assistant UIs were not tested.
 
 | Local HTTP run, all 40 v1 cases | Result |
 |---|---:|

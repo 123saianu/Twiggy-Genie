@@ -335,3 +335,33 @@ class TestCommerce(unittest.TestCase):
                     "warm comfort food", "".join(x.get("delta", "") for x in events)
                 )
             self.assertEqual(fn.call_count, 2)
+
+    def test_generic_search(self):
+        from unittest.mock import patch
+
+        from genie import catalog_terms
+
+        self.assertEqual(
+            catalog_terms({"query": "light Jain lunch", "cuisine": "Jain"}, None),
+            (None, None),
+        )
+        self.assertEqual(
+            catalog_terms({"query": "spicy vegetarian food"}, None), (None, None)
+        )
+        self.assertEqual(
+            catalog_terms({"query": "vegetarian sushi"}, None), ("sushi", None)
+        )
+        self.assertEqual(catalog_terms({"query": "dessert"}, "desserts")[0], None)
+        with patch(
+            "genie.propose",
+            return_value={
+                "query": "spicy vegetarian food",
+                "diet": "veg",
+                "min_spice": 4,
+            },
+        ):
+            rows = self.chat("spicy vegetarian under 300 in 30 minutes, no peanuts")
+            self.assertEqual(rows[-1]["kind"], "preview")
+            c = self.tool("view_cart")
+            self.assertLessEqual(c["total"], 300)
+            self.assertLessEqual(c["eta_minutes"], 30)
