@@ -1,0 +1,21 @@
+name: Verify Twiggy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+      - run: |
+          uvicorn app:app >server.log 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8000/health
+          python smoke.py
+          python evaluate.py
+          python -c 'import json; x=json.load(open("results.json"))["summary"]; assert x["violations"]==0 and x["success"]>=35'

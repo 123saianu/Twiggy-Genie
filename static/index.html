@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Genie • Twiggy</title
+  ><link rel="stylesheet" href="/static/style.css" />
+  <header>
+    <strong><span>✦</span> twiggy</strong><b>Genie</b
+    ><button id="profile">Delivery preferences</button
+    ><button id="auth">Sign in</button>
+  </header>
+  <main>
+    <section>
+      <div id="feed" aria-live="polite">
+        <div id="intro">
+          <small>✦ &nbsp; YOUR FOOD ASSISTANT</small>
+          <h1>What are you<br />craving<span> today?</span></h1>
+          <p>Tell me a dish, a budget or how soon you need it.</p>
+          <div class="suggestions">
+            <button>Spicy veg under ₹300 in 30 minutes</button
+            ><button>Something mild for lunch</button
+            ><button>Paneer for two</button><button>My usual</button>
+          </div>
+        </div>
+        <div id="messages"></div>
+      </div>
+      <form id="chat">
+        <input
+          id="message"
+          required
+          maxlength="500"
+          placeholder="Ask Genie for a meal…"
+          aria-label="Message"
+        /><button type="button" id="mic" aria-label="Voice input">🎙</button
+        ><button id="send" aria-label="Send">↑</button>
+      </form>
+      <footer>
+        Simulated orders · Check your profile before ordering
+        <button id="sound">Read aloud · Off</button>
+      </footer>
+    </section>
+    <aside>
+      <h2>Your cart <span id="count">0</span></h2>
+      <div id="prefs"></div>
+      <div id="lines"></div>
+      <div id="total"></div>
+      <div id="actions" hidden>
+        <button id="preview">Review order</button
+        ><button id="clear">Clear cart</button>
+      </div>
+      <div id="track"></div>
+    </aside>
+  </main>
+  <dialog id="modal">
+    <form id="settings">
+      <button type="button" id="close" aria-label="Close">×</button>
+      <h2 id="title">Preferences</h2>
+      <fieldset id="creds">
+        <label>Email<input type="email" name="email" required /></label
+        ><label
+          >Password<input
+            type="password"
+            name="password"
+            required
+            minlength="10"
+            placeholder="10 characters minimum"
+        /></label>
+      </fieldset>
+      <fieldset id="details">
+        <label
+          >City<select name="city">
+            <option>Bengaluru</option>
+            <option>Mumbai</option>
+            <option>Delhi</option>
+            <option>Chennai</option>
+            <option>Hyderabad</option>
+            <option>Pune</option>
+          </select></label
+        >
+        <label
+          >Delivery address<input
+            required
+            name="address"
+            maxlength="200"
+            value="City centre"
+        /></label>
+        <label
+          >Diet<select name="diet">
+            <option value="veg">Vegetarian</option>
+            <option value="jain">Jain</option>
+            <option value="eggetarian">Eggetarian</option>
+            <option value="nonveg">Non-vegetarian</option>
+          </select></label
+        >
+        <label
+          >Allergens, separated by commas<input
+            name="allergens"
+            placeholder="peanut, dairy, gluten"
+        /></label>
+        <label
+          >Budget (₹)<input
+            name="budget"
+            type="number"
+            min="1"
+            max="100000"
+            required
+            value="500"
+        /></label>
+        <details>
+          <summary>Delivery coordinates (optional)</summary>
+          <label
+            >Latitude<input
+              name="lat"
+              type="number"
+              step="any"
+              min="-90"
+              max="90" /></label
+          ><label
+            >Longitude<input
+              name="lng"
+              type="number"
+              step="any"
+              min="-180"
+              max="180"
+          /></label>
+        </details>
+        <p>
+          Saving clears your cart. ETA uses the city centre if coordinates are
+          blank.
+        </p>
+      </fieldset>
+      <p id="error" role="alert"></p>
+      <button id="save">Save</button
+      ><button type="button" id="toggle">Create account</button>
+    </form>
+  </dialog>
+  <script src="/static/app.js"></script>
+</html>

@@ -1,0 +1,303 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #faf8f2;
+  color: #2b2032;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+header,
+main {
+  max-width: 1240px;
+  margin: auto;
+  padding: 0 4%;
+}
+header {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+strong {
+  letter-spacing: -2px;
+  font-size: 30px;
+}
+strong span,
+h1 span,
+#error {
+  color: #e24b22;
+}
+header b {
+  border-left: 1px solid #ccc;
+  padding-left: 16px;
+}
+#profile {
+  margin-left: auto;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #e1ddd6;
+  border-radius: 14px;
+  padding: 11px 15px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+button:hover {
+  border-color: #e24b22;
+  color: #bf3916;
+}
+button:disabled {
+  opacity: 0.55;
+}
+main {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  height: calc(100dvh - 110px);
+}
+section,
+aside,
+dialog {
+  background: white;
+  border-radius: 26px;
+  border: 1px solid #e8e3db;
+  min-width: 0;
+  min-height: 0;
+  padding: 26px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+}
+aside,
+#feed {
+  overflow: auto;
+}
+#feed {
+  flex: 1;
+}
+#intro {
+  padding: 8% 4%;
+}
+small {
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #9f351b;
+}
+h1 {
+  font: normal clamp(42px, 5vw, 76px)/1 Georgia;
+  letter-spacing: -0.055em;
+  margin: 24px 0;
+}
+h1 span {
+  font-style: italic;
+}
+p,
+footer,
+#prefs,
+.trace {
+  color: #726978;
+}
+.suggestions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.suggestions button {
+  background: #fff7ee;
+  border-color: #f5dcc9;
+  border-radius: 22px;
+}
+#chat {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #d8d1c7;
+  border-radius: 22px;
+  box-shadow: 0 5px 18px #3021190b;
+  margin-top: 16px;
+}
+#chat input {
+  flex: 1;
+  border: none;
+}
+#send,
+#preview,
+#save,
+.yes {
+  background: #e34920;
+  color: white;
+  border: none;
+}
+#send,
+#mic {
+  font-size: 22px;
+  padding: 4px 14px;
+}
+footer {
+  font-size: 12px;
+  text-align: center;
+}
+footer button,
+#clear,
+#toggle,
+#close {
+  border: 0;
+  font-size: 12px;
+}
+h2 {
+  font-size: 22px;
+  margin: 0 0 16px;
+}
+#count {
+  float: right;
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: 50px;
+  background: #fff1df;
+}
+#prefs,
+#track:not(:empty) {
+  padding: 16px;
+  background: #f7f5f1;
+  border-radius: 16px;
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#track {
+  margin-top: 22px;
+}
+#lines > div,
+#total {
+  padding: 18px 0;
+  border-bottom: 1px dashed #ddd;
+}
+#total {
+  font-weight: bold;
+  border: 0;
+}
+#actions button {
+  width: 100%;
+}
+.empty {
+  text-align: center;
+  padding: 48px 0 !important;
+  color: #736877;
+}
+.empty svg {
+  display: block;
+  margin: auto;
+  width: 150px;
+}
+.bubble {
+  width: fit-content;
+  max-width: 90%;
+  margin: 12px 0;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #f7f5f1;
+  overflow-wrap: anywhere;
+}
+.user {
+  margin-left: auto;
+  background: #35263d;
+  color: white;
+}
+.trace {
+  font: 12px/1.75 monospace;
+  overflow-wrap: anywhere;
+}
+dialog {
+  width: min(420px, 94%);
+}
+dialog::backdrop {
+  background: #271f3055;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+label,
+dialog p {
+  font-size: 14px;
+}
+label input,
+select {
+  display: block;
+  width: 100%;
+  margin: 5px 0 12px;
+}
+#close {
+  float: right;
+  font-size: 22px;
+  padding: 0 8px;
+}
+#intro.compact {
+  display: none;
+}
+@media (max-width: 760px) {
+  header {
+    height: 68px;
+    gap: 6px;
+  }
+  header b {
+    display: none;
+  }
+  header button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  strong {
+    font-size: 24px;
+  }
+  main {
+    height: auto;
+    display: block;
+    padding-bottom: 18px;
+  }
+  section,
+  aside {
+    padding: 14px;
+  }
+  section {
+    height: 68dvh;
+    min-height: 420px;
+  }
+  aside {
+    margin-top: 12px;
+  }
+  #intro {
+    padding: 5% 2%;
+  }
+  h1 {
+    margin: 12px 0;
+  }
+  .suggestions {
+    margin-top: 14px;
+  }
+  .suggestions button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  footer {
+    font-size: 10px;
+  }
+  #message {
+    padding: 6px;
+  }
+}
